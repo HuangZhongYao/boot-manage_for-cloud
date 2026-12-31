@@ -62,12 +62,15 @@ boot-manage admin 是一款极简风格的微服务架构后台管理模板。
 ```text
 ├─bm-auth                                                           #认证服务
 ├─bm-common                                                         #公共模块 工具类、常量、枚举、基类、启动器等
-├─bm-core                                                           #核心配置模块 mybatis-plus、redis、mvc、过滤器、全局异常处理等配置
+│  ├─bm-base                                                        #基础模块 实体/DTO/VO/枚举基类、常量、工具类、参数校验注解等（无数据源、无中间件依赖）
+│  ├─bm-core                                                        #核心配置模块 mvc、过滤器、全局异常处理、sentinel、feign、knife4j 等配置
+│  ├─bm-mybatis                                                     #持久层模块 mybatis-plus + 动态数据源 + 数据库驱动，按需引入
+│  └─bm-cache                                                       #缓存模块 redis 能力（RedisTemplate 配置 + IRedisService），按需引入
 ├─bm-gateway                                                        #网关服务
 ├─bm-ops                                                            #Devops服务合集 如调度中心、监控服务、日志服务
 │  └─bm-admin                                                       #SpringBoot Admin服务 监控和管理Spring Boot应用
 ├─bm-service                                                        #微服务合集
-│  ├─bm-example                                                     #example服务 演示模块
+│  ├─bm-example                                                     #example服务 演示模块（含 Seata 分布式事务示例）
 │  ├─bm-resource                                                    #资源服务 管理文件、数据源、短信配置、邮件配置等
 │  ├─bm-system                                                      #系统服务 字典、组织、角色、菜单、公告通知等
 │  ├─bm-user                                                        #用户服务 用户管理
@@ -80,7 +83,7 @@ boot-manage admin 是一款极简风格的微服务架构后台管理模板。
 │  └─bm-websocket-api                                               #socket服务api
 └─doc                                                               #文档
 │   ├─nacos                                                         #Nacos 初始化配置
-│   │─nginx                                                         #Nnginx 配置
+│   │─nginx                                                         #Nginx 配置
 │   │─seata                                                         #Seata 配置
 │   │  │─application.yml                                            #Seata 配置文件
 │   │  │─seata-2.0.0.sql                                            #seata 数据库初始化脚本
@@ -244,6 +247,26 @@ mvn clean package -pl bm-service/bm-system -am
 
 ```
 
+### 网关请求日志
+网关服务 `bm-gateway` 内置请求/响应日志过滤器（`RequestLogFilter`），打印请求方法、路径、Query 参数、响应状态码与响应体。
+基于 WebFlux `GlobalFilter` 实现，通过 Nacos 配置开关，**修改后实时生效，无需重启**。
+
+在网关的 Nacos 配置文件中配置：
+```yaml
+gateway:
+  request-log:
+    # 是否打印网关请求/响应日志，生产环境推荐关闭
+    enabled: true
+    # 响应体最大打印字节数，超出省略剩余部分
+    max-body-length: 1024
+```
+
+说明：
+- `enabled`：总开关，默认 `false`。设为 `false` 时过滤器直接透传，零开销。
+- `max-body-length`：响应体最大打印字节数，默认 `512`。响应体超过该长度时，只打印前 N 字节并追加 `...(省略剩余 N 字节)`。
+- 请求体默认不读取（避免缓存 body 影响下游转发），如需打印请求体请自行扩展。
+
+> ⚠️ 注意：当前实现会将响应体整体缓冲到内存再打印，对 JSON/文本接口无影响；若有大文件下载、SSE 等流式响应走网关，建议对非 `application/json`/`text/*` 的响应关闭 body 收集，防止内存占用过高。
 
 
 
