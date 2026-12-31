@@ -1,0 +1,10 @@
+[
+  {
+    "resource": "flowLimitResource",
+    "grade": 1,
+    "count": 10,
+    "controlBehavior": 0,
+    "limitApp": "default",
+    "strategy": 0
+  }
+]

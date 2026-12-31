@@ -103,7 +103,7 @@ boot-manage admin 是一款极简风格的微服务架构后台管理模板。
 | Redis | 6.x.x  | 是  |  |
 | Nacos | &gt;= 2.3.2 | 是  |  |
 | Seata | &gt;= 2.0.0 | 否  | 建议2.0.0 非必要安装不影响启动 |
-| Sentinel | &gt;= 1.8.6 | 否  | 非必要安装不影响启动 |
+| Sentinel | &gt;= 1.8.6 | 否  | 非必要安装不影响启动；限流规则已接入 Nacos 持久化，详见 [doc/sentinel/README.md](doc/sentinel/README.md) |
 
 ### 启动项目
 #### 配置中间件

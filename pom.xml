@@ -59,6 +59,8 @@
         <knife4j-swagger-models-v3.version>2.2.19</knife4j-swagger-models-v3.version>
         <hutool.version>5.8.39</hutool.version>
         <fastjson2.version>2.0.57</fastjson2.version>
+        <!-- Sentinel 版本（与 spring-cloud-alibaba 2023.0.1.3 BOM 对齐） -->
+        <sentinel.version>1.8.8</sentinel.version>
     </properties>
 
 
@@ -159,6 +161,13 @@
                 <artifactId>mysql-connector-j</artifactId>
                 <version>${mysql-driver.version}</version>
                 <scope>runtime</scope>
+            </dependency>
+
+            <!-- Sentinel 规则 Nacos 持久化数据源（版本对齐 BOM 中的 sentinel.version = 1.8.8） -->
+            <dependency>
+                <groupId>com.alibaba.csp</groupId>
+                <artifactId>sentinel-datasource-nacos</artifactId>
+                <version>${sentinel.version}</version>
             </dependency>
 
             <!--mybatis-plus-starter-->
