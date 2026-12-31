@@ -1,14 +1,15 @@
 package org.github.bm.user.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.io.Serial;
-import java.time.LocalDateTime;
-import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.github.bm.base.base.vo.BaseIdAndTimeAndOperationIdVO;
-import org.github.bm.system.vo.UserRoleVO;
 import org.github.bm.base.enums.GenderEnum;
+import org.github.bm.system.vo.UserRoleVO;
+
+import java.io.Serial;
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @Desc

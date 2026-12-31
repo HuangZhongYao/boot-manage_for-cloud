@@ -1,15 +1,10 @@
 package org.github.bm.system.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.io.Serial;
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 import org.github.bm.base.base.vo.BaseIdAndTimeIdVO;
+
+import java.io.Serial;
 
 /**
  * @Desc: Created by IntelliJ IDEA.

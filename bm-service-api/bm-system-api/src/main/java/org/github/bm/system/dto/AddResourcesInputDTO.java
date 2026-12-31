@@ -3,8 +3,8 @@ package org.github.bm.system.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import org.github.bm.base.base.dto.BaseDTO;
-import org.github.bm.base.validate.ValidateNotNullAndEmpty;
 import org.github.bm.base.enums.ResourcesTypeEnum;
+import org.github.bm.base.validate.ValidateNotNullAndEmpty;
 
 import java.io.Serial;
 

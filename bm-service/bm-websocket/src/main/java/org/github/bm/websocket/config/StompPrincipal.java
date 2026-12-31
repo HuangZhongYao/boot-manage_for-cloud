@@ -3,9 +3,9 @@ package org.github.bm.websocket.config;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.security.Principal;
-import lombok.NoArgsConstructor;
 
 /**
  * 客户端信息实体类

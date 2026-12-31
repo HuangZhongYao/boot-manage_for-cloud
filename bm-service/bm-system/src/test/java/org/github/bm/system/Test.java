@@ -1,6 +1,8 @@
 package org.github.bm.system;
 
-import lombok.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
 /**
  * Time 2025-09-02 16:01

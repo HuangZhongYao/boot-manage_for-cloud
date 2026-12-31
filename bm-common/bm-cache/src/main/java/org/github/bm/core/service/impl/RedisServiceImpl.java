@@ -1,7 +1,7 @@
 package org.github.bm.core.service.impl;
 
 import com.alibaba.fastjson2.JSON;
-import lombok.*;
+import lombok.AllArgsConstructor;
 import org.github.bm.core.service.IRedisService;
 import org.springframework.data.redis.core.StringRedisTemplate;
 

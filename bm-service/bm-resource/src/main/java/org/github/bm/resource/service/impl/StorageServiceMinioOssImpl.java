@@ -12,10 +12,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.github.bm.resource.config.StorageProperties;
 import org.github.bm.resource.enums.PolicyType;
-import org.github.bm.resource.rule.OssRule;
-import org.github.bm.resource.service.IStorageService;
 import org.github.bm.resource.model.BMFile;
 import org.github.bm.resource.model.OssFile;
+import org.github.bm.resource.rule.OssRule;
+import org.github.bm.resource.service.IStorageService;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
