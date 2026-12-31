@@ -3,7 +3,7 @@ package org.github.bm.auth.web;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.auth.dto.LoginDTO;
 import org.github.bm.auth.service.IAuthService;
 import org.github.bm.auth.vo.AuthenticationUserDetailVO;
@@ -24,10 +24,10 @@ import java.util.List;
 @Tag(name = "认证接口")
 @RequestMapping("/auth")
 @RestController
+@RequiredArgsConstructor
 public class AuthController {
 
-    @Resource
-    IAuthService authService;
+    private final IAuthService authService;
 
     @Operation(summary = "登录认证", description = "登录认证接口,认证成功后返回访问令牌")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "420", description = "账号或密码错误")

@@ -2,7 +2,7 @@ package org.github.bm.websocket.config;
 
 import cn.hutool.jwt.JWT;
 import cn.hutool.jwt.JWTUtil;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.base.prop.SecurityProperties;
 import org.github.bm.base.security.SecurityConstants;
@@ -23,9 +23,9 @@ import java.util.Map;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class AuthHandshakeInterceptor  implements HandshakeInterceptor {
-    @Resource
-    SecurityProperties securityProperties = new SecurityProperties();
+    final SecurityProperties securityProperties;
 
     /**
      * WebSocket握手前的认证处理方法

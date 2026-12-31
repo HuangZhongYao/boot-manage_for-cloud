@@ -2,7 +2,7 @@ package org.github.bm.system.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.base.response.ApiResponse;
@@ -26,12 +26,12 @@ import java.util.List;
  * @Time 2024-08-18 4:06
  */
 @Tag(name = "字典接口")
-@AllArgsConstructor
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/dict")
 public class DictionaryController extends BaseController {
 
-    IDictService dictService;
+    final IDictService dictService;
 
     @Operation(summary = "获取字典类型Tree", description = "获取字典类型Tree结构接口")
     @GetMapping(value = "/dictTypeTree", produces = MediaType.APPLICATION_JSON_VALUE)

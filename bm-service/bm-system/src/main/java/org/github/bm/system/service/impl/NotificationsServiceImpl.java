@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseLongIdInputDTO;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.exception.UserFriendlyException;
@@ -49,24 +49,17 @@ import java.util.stream.Collectors;
  * CreatedBy IntelliJ IDEA By HuangZhongYao
  */
 @Service
+@RequiredArgsConstructor
 public class NotificationsServiceImpl extends ServiceImpl<NotificationsRepository, NotificationsEntity> implements INotificationsService {
 
-    @Resource
-    private IUserClient userClient;
-    @Resource
-    private IOrganizationService organizationService;
-    @Resource
-    private IRoleService roleService;
-    @Resource
-    private INotificationsTargetService notificationsTargetService;
-    @Resource
-    private NotificationsConverter notificationsConverter;
-    @Resource
-    private INotificationsRecordService notificationsRecordService;
-    @Resource
-    private IWebSocketClient webSocketClient;
-    @Resource
-    private NotificationsRecordContentRepository notificationsRecordContentRepository;
+    private final IUserClient userClient;
+    private final IOrganizationService organizationService;
+    private final IRoleService roleService;
+    private final INotificationsTargetService notificationsTargetService;
+    private final NotificationsConverter notificationsConverter;
+    private final INotificationsRecordService notificationsRecordService;
+    private final IWebSocketClient webSocketClient;
+    private final NotificationsRecordContentRepository notificationsRecordContentRepository;
 
     @Override
     public Page<NotificationsVO> pageQueryList(NotificationsPageQueryInputDTO inputDTO) {

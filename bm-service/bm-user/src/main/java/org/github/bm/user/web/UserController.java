@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.base.response.ApiResponse;
 import org.github.bm.base.base.web.BaseController;
@@ -23,10 +23,10 @@ import java.util.List;
 @Tag(name = "用户接口")
 @RestController
 @RequestMapping("/user")
+@RequiredArgsConstructor
 public class UserController extends BaseController {
 
-    @Resource
-    IUserService userService;
+    final IUserService userService;
 
     @Operation(summary = "查询在线用户", description = "查询在线用户")
     @GetMapping(value = "/queryOnlineUser", produces = MediaType.APPLICATION_JSON_VALUE)

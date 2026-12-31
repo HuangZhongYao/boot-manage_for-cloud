@@ -3,7 +3,7 @@ package org.github.bm.system.feign;
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import io.swagger.v3.oas.annotations.Hidden;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.system.converter.RoleConverter;
 import org.github.bm.system.entity.RoleEntity;
 import org.github.bm.system.entity.UserRoleEntity;
@@ -22,16 +22,13 @@ import java.util.List;
 
 @Hidden
 @RestController
+@RequiredArgsConstructor
 public class RoleClient implements IRoleClient {
 
-    @Resource
-    RoleRepository roleRepository;
-    @Resource
-    IUserRoleService userRoleService;
-    @Resource
-    UserRoleRepository userRoleRepository;
-    @Resource
-    RoleConverter roleConverter;
+    final RoleRepository roleRepository;
+    final IUserRoleService userRoleService;
+    final UserRoleRepository userRoleRepository;
+    final RoleConverter roleConverter;
 
     @Override
     @PostMapping(GET_ROLE_BY_ID)

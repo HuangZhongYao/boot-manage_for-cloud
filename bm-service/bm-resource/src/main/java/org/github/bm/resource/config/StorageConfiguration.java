@@ -1,6 +1,5 @@
 package org.github.bm.resource.config;
 
-import lombok.AllArgsConstructor;
 import org.github.bm.resource.rule.BMOssRule;
 import org.github.bm.resource.rule.OssRule;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -13,7 +12,6 @@ import org.springframework.context.annotation.Bean;
  *
  */
 @AutoConfiguration
-@AllArgsConstructor
 @EnableConfigurationProperties(StorageProperties.class)
 public class StorageConfiguration {
 

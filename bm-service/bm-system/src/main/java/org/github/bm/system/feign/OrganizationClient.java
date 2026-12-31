@@ -1,7 +1,7 @@
 package org.github.bm.system.feign;
 
 import io.swagger.v3.oas.annotations.Hidden;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.system.entity.OrganizationEntity;
 import org.github.bm.system.service.IOrganizationService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,9 +16,9 @@ import java.util.Set;
  */
 @Hidden
 @RestController
+@RequiredArgsConstructor
 public class OrganizationClient implements IOrganizationClient {
-    @Resource
-    private IOrganizationService organizationService;
+    private final IOrganizationService organizationService;
 
     @Override
     public Set<Long> getOrganizationAndSubOrganizationIdList(Long organizationId) {

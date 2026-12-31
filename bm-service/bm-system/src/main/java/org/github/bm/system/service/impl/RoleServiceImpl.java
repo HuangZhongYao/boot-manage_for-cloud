@@ -4,8 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import jakarta.annotation.Resource;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.exception.UserFriendlyException;
 import org.github.bm.base.util.ModelMapperUtil;
@@ -38,19 +37,14 @@ import java.util.stream.Stream;
  * @Time: 2024-07-13 18:40
  */
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class RoleServiceImpl implements IRoleService {
 
-    @Resource
-    RoleRepository roleRepository;
-    @Resource
-    RoleResourcesRepository roleResourcesRepository;
-    @Resource
-    UserRoleRepository userRoleRepository;
-    @Resource
-    IUserClient userClient;
-    @Resource
-    UserConverter userConverter;
+    final RoleRepository roleRepository;
+    final RoleResourcesRepository roleResourcesRepository;
+    final UserRoleRepository userRoleRepository;
+    final IUserClient userClient;
+    final UserConverter userConverter;
 
     @Transactional(rollbackFor = Exception.class)
     @Override

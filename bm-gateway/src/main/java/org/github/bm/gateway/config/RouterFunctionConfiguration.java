@@ -1,6 +1,6 @@
 package org.github.bm.gateway.config;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.base.constant.ServiceEnum;
 import org.springframework.context.annotation.Bean;
@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
  */
 @Slf4j
 @Configuration(proxyBeanMethods = false)
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class RouterFunctionConfiguration {
 
     /**

@@ -5,7 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.aliyun.oss.OSSClient;
 import com.aliyun.oss.model.ObjectMetadata;
 import com.aliyun.oss.model.PutObjectResult;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.github.bm.resource.config.StorageProperties;
 import org.github.bm.resource.model.BMFile;
@@ -21,7 +21,7 @@ import java.util.List;
 /**
  *  对象存储阿里云OSS实现
  */
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class StorageServiceAliOssImpl implements IStorageService {
     private final OSSClient ossClient;
     private final StorageProperties storageProperties;

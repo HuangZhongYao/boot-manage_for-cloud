@@ -8,7 +8,7 @@ import io.minio.*;
 import io.minio.http.Method;
 import io.minio.messages.Bucket;
 import io.minio.messages.DeleteObject;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.github.bm.resource.config.StorageProperties;
 import org.github.bm.resource.enums.PolicyType;
@@ -26,7 +26,7 @@ import java.util.stream.Stream;
 /**
  * 对象存储MinIO 实现
  */
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class StorageServiceMinioOssImpl implements IStorageService {
 
 	/**

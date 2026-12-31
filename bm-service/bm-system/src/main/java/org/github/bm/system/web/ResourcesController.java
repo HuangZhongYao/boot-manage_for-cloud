@@ -3,7 +3,7 @@ package org.github.bm.system.web;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.base.response.ApiResponse;
 import org.github.bm.base.base.web.BaseController;
@@ -29,10 +29,10 @@ import java.util.List;
 @Tag(name = "资源接口", description = "菜单资源模块接口")
 @RestController
 @RequestMapping("/resources")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class ResourcesController extends BaseController {
 
-    IResourcesService resourcesService;
+    final IResourcesService resourcesService;
 
     @Operation(summary = "查询资源下按钮", description = "查询资源下的按钮")
     @GetMapping(value = "/button/{parentId}", produces = MediaType.APPLICATION_JSON_VALUE)

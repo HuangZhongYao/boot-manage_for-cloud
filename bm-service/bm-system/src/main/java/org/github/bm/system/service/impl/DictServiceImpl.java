@@ -3,7 +3,7 @@ package org.github.bm.system.service.impl;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.exception.UserFriendlyException;
 import org.github.bm.base.util.ModelMapperUtil;
@@ -30,12 +30,12 @@ import java.util.List;
  * @Time 2024-08-18 4:07
  */
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class DictServiceImpl implements IDictService {
 
-    DictDataRepository dictDataRepository;
-    DictTypeRepository dictTypeRepository;
-    DictDataConvert dictDataConvert;
+    final DictDataRepository dictDataRepository;
+    final DictTypeRepository dictTypeRepository;
+    final DictDataConvert dictDataConvert;
 
     @Override
     public Boolean addDictData(AddDictInputDTO inputDTO) {

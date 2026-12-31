@@ -24,8 +24,18 @@
         </dependency>
         <dependency>
             <groupId>org.github.bm</groupId>
+            <artifactId>bm-mybatis</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.github.bm</groupId>
             <artifactId>bm-example-api</artifactId>
             <version>${revision}</version>
+        </dependency>
+        <!-- Seata 分布式事务（bm-example 是唯一使用 @GlobalTransactional 的模块） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-seata</artifactId>
         </dependency>
         <dependency>
             <groupId>org.github.bm</groupId>

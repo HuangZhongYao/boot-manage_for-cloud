@@ -1,7 +1,7 @@
 package org.github.bm.admin;
 
 import de.codecentric.boot.admin.server.config.EnableAdminServer;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.base.constant.ServiceEnum;
 import org.github.bm.base.launch.BMApplication;
@@ -15,9 +15,9 @@ import java.net.InetAddress;
 @Slf4j
 @EnableAdminServer
 @SpringBootApplication
+@RequiredArgsConstructor
 public class AdminApplication implements ApplicationRunner {
-    @Resource
-    Environment env;
+    final Environment env;
 
     public static void main(String[] args) {
         BMApplication.run(ServiceEnum.APPLICATION_ADMIN, AdminApplication.class, args);

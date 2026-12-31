@@ -5,7 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.exception.UserFriendlyException;
 import org.github.bm.base.util.ModelMapperUtil;
@@ -29,13 +29,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class OrganizationServiceImpl implements IOrganizationService {
-    @Resource
-    private IUserClient userClient;
-    @Resource
-    private OrganizationRepository organizationRepository;
-    @Resource
-    private OrganizationConvert organizationConvert;
+    private final IUserClient userClient;
+    private final OrganizationRepository organizationRepository;
+    private final OrganizationConvert organizationConvert;
 
     @Override
     public List<OrganizationTreeVO> organizationTree() {

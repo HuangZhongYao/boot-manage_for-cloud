@@ -1,6 +1,6 @@
 package org.github.bm.resource.config;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.resource.util.LocalStorageUtil;
@@ -17,7 +17,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  */
 @Slf4j
 @Configuration
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class WebMvcStaticResourcesConfiguration implements WebMvcConfigurer {
     private final StorageProperties storageProperties;
 

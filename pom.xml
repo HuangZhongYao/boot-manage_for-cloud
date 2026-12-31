@@ -35,7 +35,7 @@
     <!-- 属性 -->
     <properties>
         <!--项目版本-->
-        <revision>1.0.0</revision>
+        <revision>2.0.0</revision>
         <!--框架版本， 参考https://sca.aliyun.com/docs/2023/overview/version-explain/?spm=5176.29160081.0.0.74805c72wXUsy2 -->
         <spring-boot.version>3.2.4</spring-boot.version>
         <spring-cloud.version>2023.0.1</spring-cloud.version>
@@ -48,6 +48,7 @@
         <mysql-driver.version>8.3.0</mysql-driver.version>
         <mybatis-plus.version>3.5.7</mybatis-plus.version>
         <mybatis-spring.version>3.0.3</mybatis-spring.version>
+        <dynamic-datasource.version>4.5.0</dynamic-datasource.version>
         <spring-boot-admin.version>3.5.0</spring-boot-admin.version>
         <modelmapper.version>3.2.0</modelmapper.version>
         <mapstruct.version>1.6.3</mapstruct.version>
@@ -194,6 +195,12 @@
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-annotation</artifactId>
                 <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
+                <version>${dynamic-datasource.version}</version>
             </dependency>
 
             <dependency>

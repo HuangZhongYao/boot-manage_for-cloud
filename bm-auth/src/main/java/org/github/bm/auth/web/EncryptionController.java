@@ -5,8 +5,7 @@ import cn.hutool.crypto.asymmetric.AsymmetricAlgorithm;
 import cn.hutool.crypto.asymmetric.RSA;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.auth.vo.EncryptionPublicKeyVO;
 import org.github.bm.base.base.response.ApiResponse;
 import org.github.bm.base.base.web.BaseController;
@@ -25,11 +24,10 @@ import java.time.LocalDateTime;
 @Tag(name = "加密接口")
 @RestController
 @RequestMapping("/encryption")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class EncryptionController extends BaseController {
 
-    @Resource
-    private IRedisService redisService;
+    private final IRedisService redisService;
 
     @Operation(summary = "获取公钥")
     @GetMapping("/getEncryptionPublicKey")

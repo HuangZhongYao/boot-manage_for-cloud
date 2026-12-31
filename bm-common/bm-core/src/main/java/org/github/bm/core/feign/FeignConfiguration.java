@@ -2,8 +2,8 @@ package org.github.bm.core.feign;
 
 import cn.hutool.core.util.StrUtil;
 import feign.RequestInterceptor;
-import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.base.prop.SecurityProperties;
 import org.github.bm.base.security.SecurityConstants;
@@ -19,12 +19,12 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  */
 @Slf4j
 @Configuration
+@RequiredArgsConstructor
 public class FeignConfiguration {
 
     @Value("${spring.application.name}")
     private String appName;
-    @Resource
-    private SecurityProperties securityProperties;
+    private final SecurityProperties securityProperties;
 
     @Bean(name = "feignRequestInterceptor")
     public RequestInterceptor feignRequestInterceptor() {

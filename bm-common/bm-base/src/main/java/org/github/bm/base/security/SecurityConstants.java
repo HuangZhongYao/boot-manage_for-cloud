@@ -72,6 +72,11 @@ public interface SecurityConstants {
          */
         String PAYLOAD_AUTHORIZATION_USER_ID = "payload-authorization-id";
 
+        /**
+         * 客户端类型在jwt PAYLOAD 中的KEY
+         */
+        String PAYLOAD_CLIENT_CODE = "payload-client-code";
+
     }
 
     /**

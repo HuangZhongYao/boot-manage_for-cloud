@@ -1,7 +1,7 @@
 package org.github.bm.resource.feign;
 
 import io.swagger.v3.oas.annotations.Hidden;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.resource.model.BMFile;
 import org.github.bm.resource.service.IStorageService;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,10 +13,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.ByteArrayInputStream;
 @Hidden
 @RestController
+@RequiredArgsConstructor
 public class FileClient implements IFileClient {
 
-    @Resource
-    private IStorageService storageService;
+    private final IStorageService storageService;
 
     @Override
 

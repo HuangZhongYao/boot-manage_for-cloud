@@ -2,7 +2,7 @@ package org.github.bm.websocket.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.alibaba.fastjson2.JSON;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.user.feign.IUserClient;
 import org.github.bm.websocket.base.SimpConstant;
 import org.github.bm.websocket.base.WebSocketMessage;
@@ -19,15 +19,12 @@ import org.springframework.stereotype.Service;
  * CreatedBy IntelliJ IDEA By HuangZhongYao
  */
 @Service
+@RequiredArgsConstructor
 public class WebSocketServiceImpl implements IWebSocketService {
-    @Resource
-    private SimpMessagingTemplate simpMessagingTemplate;
-    @Resource
-    private WebSocketMessageHandlerStrategyFactory webSocketMessageHandlerStrategyFactory;
-    @Resource
-    private IUserClient userClient;
-    @Resource
-    private IOnlineUserService onlineUserService;
+    private final SimpMessagingTemplate simpMessagingTemplate;
+    private final WebSocketMessageHandlerStrategyFactory webSocketMessageHandlerStrategyFactory;
+    private final IUserClient userClient;
+    private final IOnlineUserService onlineUserService;
 
     @Override
     public Integer sendNotificationMessage(WebSocketMessage<NotificationMessagePayloadDTO> message) {

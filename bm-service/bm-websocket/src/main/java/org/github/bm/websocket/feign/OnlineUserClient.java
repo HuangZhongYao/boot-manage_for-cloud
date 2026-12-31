@@ -1,7 +1,7 @@
 package org.github.bm.websocket.feign;
 
 import io.swagger.v3.oas.annotations.Hidden;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.user.entity.UserEntity;
 import org.github.bm.websocket.service.IOnlineUserService;
 import org.springframework.web.bind.annotation.*;
@@ -14,10 +14,10 @@ import java.util.List;
  */
 @Hidden
 @RestController
+@RequiredArgsConstructor
 public class OnlineUserClient implements IOnlineUserClient {
 
-    @Resource
-    private IOnlineUserService onlineUserService;
+    private final IOnlineUserService onlineUserService;
 
     @Override
     @PostMapping(ADD_ONLINE_USER)

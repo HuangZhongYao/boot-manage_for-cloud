@@ -1,6 +1,6 @@
 package org.github.bm.websocket.service.impl;
 
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.base.constant.RedisConstant;
 import org.github.bm.core.service.IRedisService;
@@ -15,11 +15,10 @@ import java.util.Set;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class OnlineUserServiceImpl implements IOnlineUserService {
-    @Resource
-    private IUserClient userClient;
-    @Resource
-    private IRedisService redisService;
+    private final IUserClient userClient;
+    private final IRedisService redisService;
 
     @Override
     public boolean addOnlineUser(Serializable userId) {

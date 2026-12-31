@@ -20,6 +20,13 @@
             <version>${revision}</version>
         </dependency>
 
+        <!-- 缓存统一使用 bm-cache -->
+        <dependency>
+            <groupId>org.github.bm</groupId>
+            <artifactId>bm-cache</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-gateway</artifactId>
@@ -45,11 +52,6 @@
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>knife4j-gateway-spring-boot-starter</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
 
     </dependencies>

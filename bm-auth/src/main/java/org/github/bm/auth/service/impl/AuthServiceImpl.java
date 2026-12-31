@@ -8,8 +8,7 @@ import cn.hutool.crypto.digest.DigestUtil;
 import cn.hutool.jwt.JWT;
 import cn.hutool.jwt.JWTUtil;
 import com.alibaba.fastjson2.JSON;
-import jakarta.annotation.Resource;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.auth.converter.IAuthInfoConverter;
 import org.github.bm.auth.dto.LoginDTO;
 import org.github.bm.auth.service.IAuthService;
@@ -45,22 +44,15 @@ import java.util.Date;
 import java.util.List;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class AuthServiceImpl implements IAuthService {
-    @Resource
-    SecurityProperties securityProperties;
-    @Resource
-    IRedisService redisService;
-    @Resource
-    IUserClient userClient;
-    @Resource
-    IResourcesClient resourcesClient;
-    @Resource
-    IRoleClient roleClient;
-    @Resource
-    IAuthInfoConverter authInfoConverter;
-    @Resource
-    ResourcesConverter resourcesConverter;
+    private final SecurityProperties securityProperties;
+    private final IRedisService redisService;
+    private final IUserClient userClient;
+    private final IResourcesClient resourcesClient;
+    private final IRoleClient roleClient;
+    private final IAuthInfoConverter authInfoConverter;
+    private final ResourcesConverter resourcesConverter;
 
     /**
      * 用户登录认证
@@ -183,7 +175,7 @@ public class AuthServiceImpl implements IAuthService {
         // 当前时间
         Date now = new Date();
         // 构建jwt对象
-        JWT jwt = this.buildJWT(userEntity.getId());
+        JWT jwt = this.buildJWT(userEntity.getId(), clientEnum);
         // 生成refreshToken
         String refreshToken = jwt.sign();
         // 构建accessToken payload
@@ -215,7 +207,7 @@ public class AuthServiceImpl implements IAuthService {
         // 当前时间
         Date now = new Date();
         // 构建jwt对象
-        JWT jwt = this.buildJWT(userEntity.getId());
+        JWT jwt = this.buildJWT(userEntity.getId(), clientEnum);
         // 构建accessToken payload
         AuthUser authUser = new AuthUser(userEntity.getId(), userEntity.getUsername(), userEntity.getAccount(), userEntity.getPhone(), userEntity.getEnable());
         // 设置accessToken payload
@@ -232,7 +224,7 @@ public class AuthServiceImpl implements IAuthService {
         return authInfo;
     }
 
-    private JWT buildJWT(Long userId) {
+    private JWT buildJWT(Long userId, ClientEnum clientEnum) {
         // 当前时间
         Date now = new Date();
         // 构建jwt对象
@@ -245,6 +237,8 @@ public class AuthServiceImpl implements IAuthService {
         jwt.setKey(securityProperties.getToken().getSecret().getBytes());
         // 添加payload存放用户id
         jwt.setPayload(SecurityConstants.JwtConstants.PAYLOAD_AUTHORIZATION_USER_ID, userId);
+        // 添加payload存放客户端类型
+        jwt.setPayload(SecurityConstants.JwtConstants.PAYLOAD_CLIENT_CODE, clientEnum.code);
         return jwt;
     }
 

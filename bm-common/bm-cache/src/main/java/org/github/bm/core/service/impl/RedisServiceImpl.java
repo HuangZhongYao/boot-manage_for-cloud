@@ -1,23 +1,44 @@
 package org.github.bm.core.service.impl;
 
+import com.alibaba.fastjson2.JSON;
 import lombok.*;
 import org.github.bm.core.service.IRedisService;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * Time 2025-07-29 15:47
  * CreatedBy IntelliJ IDEA By HuangZhongYao
+ * <p>
+ * 字符串缓存实现，绑定 {@link StringRedisTemplate}，value 语义为 String。
  */
 @AllArgsConstructor
 public class RedisServiceImpl implements IRedisService {
 
-    private RedisTemplate<String, Object> redisTemplate;
+    private StringRedisTemplate stringRedisTemplate;
+
+    /**
+     * value 统一转为 String 存储：
+     * <ul>
+     *   <li>String 类型原样返回，保证 token/userId 等字符串跨服务一致；</li>
+     *   <li>其他对象转为 JSON 字符串。</li>
+     * </ul>
+     */
+    private String toStr(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof String s) {
+            return s;
+        }
+        return JSON.toJSONString(value);
+    }
 
     /**
      * 指定缓存失效时间
@@ -29,7 +50,7 @@ public class RedisServiceImpl implements IRedisService {
     public boolean expire(String key, long time) {
         try {
             if (time > 0) {
-                redisTemplate.expire(key, time, TimeUnit.SECONDS);
+                stringRedisTemplate.expire(key, time, TimeUnit.SECONDS);
             }
             return true;
         } catch (Exception e) {
@@ -45,7 +66,7 @@ public class RedisServiceImpl implements IRedisService {
      * @return 时间(秒) 返回0代表为永久有效
      */
     public long getExpire(String key) {
-        return redisTemplate.getExpire(key, TimeUnit.SECONDS);
+        return stringRedisTemplate.getExpire(key, TimeUnit.SECONDS);
     }
 
     /**
@@ -56,7 +77,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean hasKey(String key) {
         try {
-            return redisTemplate.hasKey(key);
+            return stringRedisTemplate.hasKey(key);
         } catch (Exception e) {
             e.printStackTrace();
             return false;
@@ -71,9 +92,9 @@ public class RedisServiceImpl implements IRedisService {
     public void del(String... key) {
         if (key != null && key.length > 0) {
             if (key.length == 1) {
-                redisTemplate.delete(key[0]);
+                stringRedisTemplate.delete(key[0]);
             } else {
-                redisTemplate.delete(Arrays.asList(key));
+                stringRedisTemplate.delete(Arrays.asList(key));
             }
         }
     }
@@ -87,7 +108,12 @@ public class RedisServiceImpl implements IRedisService {
      * @return 值
      */
     public Object get(String key) {
-        return key == null ? null : redisTemplate.opsForValue().get(key);
+        return key == null ? null : stringRedisTemplate.opsForValue().get(key);
+    }
+
+    public List<Object> multiGet(List<String> keys) {
+        List<String> list = stringRedisTemplate.opsForValue().multiGet(keys);
+        return list == null ? null : new java.util.ArrayList<>(list);
     }
 
     /**
@@ -99,7 +125,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean set(String key, Object value) {
         try {
-            redisTemplate.opsForValue().set(key, value);
+            stringRedisTemplate.opsForValue().set(key, toStr(value));
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -119,7 +145,7 @@ public class RedisServiceImpl implements IRedisService {
     public boolean set(String key, Object value, long time) {
         try {
             if (time > 0) {
-                redisTemplate.opsForValue().set(key, value, time, TimeUnit.SECONDS);
+                stringRedisTemplate.opsForValue().set(key, toStr(value), time, TimeUnit.SECONDS);
             } else {
                 set(key, value);
             }
@@ -142,7 +168,7 @@ public class RedisServiceImpl implements IRedisService {
     public boolean set(String key, Object value, long time, TimeUnit timeUnit) {
         try {
             if (time > 0) {
-                redisTemplate.opsForValue().set(key, value, time, timeUnit);
+                stringRedisTemplate.opsForValue().set(key, toStr(value), time, timeUnit);
             } else {
                 set(key, value);
             }
@@ -164,7 +190,7 @@ public class RedisServiceImpl implements IRedisService {
         if (delta < 0) {
             throw new RuntimeException("递增因子必须大于0");
         }
-        return redisTemplate.opsForValue().increment(key, delta);
+        return stringRedisTemplate.opsForValue().increment(key, delta);
     }
 
     /**
@@ -178,7 +204,7 @@ public class RedisServiceImpl implements IRedisService {
         if (delta < 0) {
             throw new RuntimeException("递减因子必须大于0");
         }
-        return redisTemplate.opsForValue().increment(key, -delta);
+        return stringRedisTemplate.opsForValue().increment(key, -delta);
     }
 
     //================================Map=================================
@@ -191,7 +217,7 @@ public class RedisServiceImpl implements IRedisService {
      * @return 值
      */
     public Object hget(String key, String item) {
-        return redisTemplate.opsForHash().get(key, item);
+        return stringRedisTemplate.opsForHash().get(key, item);
     }
 
     /**
@@ -201,7 +227,7 @@ public class RedisServiceImpl implements IRedisService {
      * @return 对应的多个键值
      */
     public Map<Object, Object> hmget(String key) {
-        return redisTemplate.opsForHash().entries(key);
+        return stringRedisTemplate.opsForHash().entries(key);
     }
 
     /**
@@ -213,7 +239,9 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean hmset(String key, Map<String, Object> map) {
         try {
-            redisTemplate.opsForHash().putAll(key, map);
+            Map<String, String> strMap = map.entrySet().stream()
+                    .collect(Collectors.toMap(Map.Entry::getKey, e -> toStr(e.getValue())));
+            stringRedisTemplate.opsForHash().putAll(key, strMap);
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -231,7 +259,9 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean hmset(String key, Map<String, Object> map, long time) {
         try {
-            redisTemplate.opsForHash().putAll(key, map);
+            Map<String, String> strMap = map.entrySet().stream()
+                    .collect(Collectors.toMap(Map.Entry::getKey, e -> toStr(e.getValue())));
+            stringRedisTemplate.opsForHash().putAll(key, strMap);
             if (time > 0) {
                 expire(key, time);
             }
@@ -252,7 +282,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean hset(String key, String item, Object value) {
         try {
-            redisTemplate.opsForHash().put(key, item, value);
+            stringRedisTemplate.opsForHash().put(key, item, toStr(value));
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -271,7 +301,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean hset(String key, String item, Object value, long time) {
         try {
-            redisTemplate.opsForHash().put(key, item, value);
+            stringRedisTemplate.opsForHash().put(key, item, toStr(value));
             if (time > 0) {
                 expire(key, time);
             }
@@ -289,7 +319,7 @@ public class RedisServiceImpl implements IRedisService {
      * @param item 项 可以使多个 不能为null
      */
     public void hdel(String key, Object... item) {
-        redisTemplate.opsForHash().delete(key, item);
+        stringRedisTemplate.opsForHash().delete(key, item);
     }
 
     /**
@@ -300,7 +330,7 @@ public class RedisServiceImpl implements IRedisService {
      * @return true 存在 false不存在
      */
     public boolean hHasKey(String key, String item) {
-        return redisTemplate.opsForHash().hasKey(key, item);
+        return stringRedisTemplate.opsForHash().hasKey(key, item);
     }
 
     /**
@@ -312,7 +342,7 @@ public class RedisServiceImpl implements IRedisService {
      * @return double
      */
     public double hincr(String key, String item, double by) {
-        return redisTemplate.opsForHash().increment(key, item, by);
+        return stringRedisTemplate.opsForHash().increment(key, item, by);
     }
 
     /**
@@ -324,7 +354,7 @@ public class RedisServiceImpl implements IRedisService {
      * @return double
      */
     public double hdecr(String key, String item, double by) {
-        return redisTemplate.opsForHash().increment(key, item, -by);
+        return stringRedisTemplate.opsForHash().increment(key, item, -by);
     }
 
     //============================set=============================
@@ -337,7 +367,8 @@ public class RedisServiceImpl implements IRedisService {
      */
     public Set<Object> sGet(String key) {
         try {
-            return redisTemplate.opsForSet().members(key);
+            Set<String> members = stringRedisTemplate.opsForSet().members(key);
+            return members == null ? null : new java.util.LinkedHashSet<>(members);
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -353,7 +384,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean sHasKey(String key, Object value) {
         try {
-            return redisTemplate.opsForSet().isMember(key, value);
+            return stringRedisTemplate.opsForSet().isMember(key, toStr(value));
         } catch (Exception e) {
             e.printStackTrace();
             return false;
@@ -369,7 +400,8 @@ public class RedisServiceImpl implements IRedisService {
      */
     public long sSet(String key, Object... values) {
         try {
-            return redisTemplate.opsForSet().add(key, values);
+            String[] arr = Arrays.stream(values).map(this::toStr).toArray(String[]::new);
+            return stringRedisTemplate.opsForSet().add(key, arr);
         } catch (Exception e) {
             e.printStackTrace();
             return 0;
@@ -386,7 +418,8 @@ public class RedisServiceImpl implements IRedisService {
      */
     public long sSetAndTime(String key, long time, Object... values) {
         try {
-            Long count = redisTemplate.opsForSet().add(key, values);
+            String[] arr = Arrays.stream(values).map(this::toStr).toArray(String[]::new);
+            Long count = stringRedisTemplate.opsForSet().add(key, arr);
             if (time > 0) {
                 expire(key, time);
             }
@@ -405,7 +438,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public long sGetSetSize(String key) {
         try {
-            return redisTemplate.opsForSet().size(key);
+            return stringRedisTemplate.opsForSet().size(key);
         } catch (Exception e) {
             e.printStackTrace();
             return 0;
@@ -421,8 +454,8 @@ public class RedisServiceImpl implements IRedisService {
      */
     public long setRemove(String key, Object... values) {
         try {
-            Long count = redisTemplate.opsForSet().remove(key, values);
-            return count;
+            String[] arr = Arrays.stream(values).map(this::toStr).toArray(String[]::new);
+            return stringRedisTemplate.opsForSet().remove(key, arr);
         } catch (Exception e) {
             e.printStackTrace();
             return 0;
@@ -440,7 +473,8 @@ public class RedisServiceImpl implements IRedisService {
      */
     public List<Object> lGet(String key, long start, long end) {
         try {
-            return redisTemplate.opsForList().range(key, start, end);
+            List<String> list = stringRedisTemplate.opsForList().range(key, start, end);
+            return list == null ? null : new java.util.ArrayList<>(list);
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -455,7 +489,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public long lGetListSize(String key) {
         try {
-            return redisTemplate.opsForList().size(key);
+            return stringRedisTemplate.opsForList().size(key);
         } catch (Exception e) {
             e.printStackTrace();
             return 0;
@@ -471,7 +505,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public Object lGetIndex(String key, long index) {
         try {
-            return redisTemplate.opsForList().index(key, index);
+            return stringRedisTemplate.opsForList().index(key, index);
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -487,7 +521,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean lSet(String key, Object value) {
         try {
-            redisTemplate.opsForList().rightPush(key, value);
+            stringRedisTemplate.opsForList().rightPush(key, toStr(value));
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -505,7 +539,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean lSet(String key, Object value, long time) {
         try {
-            redisTemplate.opsForList().rightPush(key, value);
+            stringRedisTemplate.opsForList().rightPush(key, toStr(value));
             if (time > 0) {
                 expire(key, time);
             }
@@ -525,7 +559,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean lSet(String key, List<Object> value) {
         try {
-            redisTemplate.opsForList().rightPushAll(key, value);
+            stringRedisTemplate.opsForList().rightPushAll(key, value.stream().map(this::toStr).toList());
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -543,7 +577,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean lSet(String key, List<Object> value, long time) {
         try {
-            redisTemplate.opsForList().rightPushAll(key, value);
+            stringRedisTemplate.opsForList().rightPushAll(key, value.stream().map(this::toStr).toList());
             if (time > 0) {
                 expire(key, time);
             }
@@ -564,7 +598,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public boolean lUpdateIndex(String key, long index, Object value) {
         try {
-            redisTemplate.opsForList().set(key, index, value);
+            stringRedisTemplate.opsForList().set(key, index, toStr(value));
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -582,8 +616,7 @@ public class RedisServiceImpl implements IRedisService {
      */
     public long lRemove(String key, long count, Object value) {
         try {
-            Long remove = redisTemplate.opsForList().remove(key, count, value);
-            return remove;
+            return stringRedisTemplate.opsForList().remove(key, count, toStr(value));
         } catch (Exception e) {
             e.printStackTrace();
             return 0;

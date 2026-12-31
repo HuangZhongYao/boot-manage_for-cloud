@@ -20,6 +20,11 @@
         </dependency>
         <dependency>
             <groupId>org.github.bm</groupId>
+            <artifactId>bm-cache</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.github.bm</groupId>
             <artifactId>bm-websocket-api</artifactId>
             <version>${revision}</version>
         </dependency>

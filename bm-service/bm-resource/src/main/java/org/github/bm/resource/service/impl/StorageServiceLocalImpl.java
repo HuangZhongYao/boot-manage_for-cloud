@@ -2,7 +2,7 @@ package org.github.bm.resource.service.impl;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.base.constant.ServiceEnum;
@@ -24,7 +24,7 @@ import java.util.List;
  * 本地存储实现
  */
 @Slf4j
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class StorageServiceLocalImpl implements IStorageService {
     private final StorageProperties storageProperties;
     private final OssRule ossRule;

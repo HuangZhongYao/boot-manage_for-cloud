@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.exception.UserFriendlyException;
 import org.github.bm.resource.converter.DataSourceConverter;
@@ -20,11 +20,10 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class DataSourceServiceImpl extends ServiceImpl<DataSourceRepository, DataSourceEntity> implements IDataSourceService {
-    @Resource
-    DataSourceRepository dataSourceRepository;
-    @Resource
-    DataSourceConverter dataSourceConverter;
+    private final DataSourceRepository dataSourceRepository;
+    private final DataSourceConverter dataSourceConverter;
 
     @Override
     public Page<DataSourceVO> pageQueryList(DataSourcePageQueryInputDTO inputDTO) {

@@ -1,6 +1,6 @@
 package org.github.bm.websocket.config;
 
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.websocket.base.SimpConstant;
 import org.github.bm.websocket.service.IOnlineUserService;
@@ -24,14 +24,12 @@ import java.util.Map;
 @Slf4j
 @Configuration
 @EnableWebSocketMessageBroker
+@RequiredArgsConstructor
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
-    @Resource
-    private AuthHandshakeInterceptor authHandshakeInterceptor;
-    @Resource
-    private AuthHandshakeHandler authHandshakeHandler;
-    @Resource
-    private IOnlineUserService onlineUserService;
+    private final AuthHandshakeInterceptor authHandshakeInterceptor;
+    private final AuthHandshakeHandler authHandshakeHandler;
+    private final IOnlineUserService onlineUserService;
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {

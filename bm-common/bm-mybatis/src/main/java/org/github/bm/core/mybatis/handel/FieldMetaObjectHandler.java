@@ -1,7 +1,7 @@
 package org.github.bm.core.mybatis.handel;
 import cn.hutool.core.lang.generator.SnowflakeGenerator;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
 import org.github.bm.base.security.SecurityContextHolder;
@@ -18,10 +18,10 @@ import java.time.LocalDateTime;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class FieldMetaObjectHandler implements MetaObjectHandler {
 
-    @Resource
-    private SnowflakeGenerator idGenerator;
+    private final SnowflakeGenerator idGenerator;
 
     /**
      * 填充插入填充

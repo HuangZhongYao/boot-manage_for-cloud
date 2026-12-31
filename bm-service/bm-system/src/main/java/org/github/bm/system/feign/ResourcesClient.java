@@ -2,7 +2,7 @@ package org.github.bm.system.feign;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import io.swagger.v3.oas.annotations.Hidden;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.util.ModelMapperUtil;
 import org.github.bm.base.util.tree.ITreeNode;
 import org.github.bm.base.util.tree.TreeUtil;
@@ -28,16 +28,13 @@ import java.util.List;
  */
 @Hidden
 @RestController
+@RequiredArgsConstructor
 public class ResourcesClient implements IResourcesClient {
 
-    @Resource
-    ResourcesRepository resourcesRepository;
-    @Resource
-    UserRoleRepository userRoleRepository;
-    @Resource
-    RoleResourcesRepository roleResourcesRepository;
-    @Resource
-    ResourcesConverter resourcesConverter;
+    final ResourcesRepository resourcesRepository;
+    final UserRoleRepository userRoleRepository;
+    final RoleResourcesRepository roleResourcesRepository;
+    final ResourcesConverter resourcesConverter;
 
 
     @GetMapping(value = QUERY_PERMISSIONS_LIST_BY_USER_ID)

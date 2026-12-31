@@ -44,15 +44,15 @@ public class MybatisPlusConfiguration {
 //        log.info("Mybatis-plus非法SQL拦截插件加载...");
 //        interceptor.addInnerInterceptor(new IllegalSQLInnerInterceptor());
 
+        log.info("Mybatis-plus分页插件加载...");
         // 如果配置多个插件, 切记分页最后添加
         // 如果有多数据源可以不配具体类型, 否则都建议配上具体的 DbType
-        log.info("Mybatis-plus分页插件加载...");
-        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
+        interceptor.addInnerInterceptor(new PaginationInnerInterceptor());
         return interceptor;
     }
 
     /**
-     * sql 日志
+     * 打印 sql 日志拦截器
      *
      * @return SqlLogInterceptor
      */

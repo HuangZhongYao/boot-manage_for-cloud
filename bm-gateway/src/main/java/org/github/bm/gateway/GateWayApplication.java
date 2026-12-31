@@ -1,6 +1,6 @@
 package org.github.bm.gateway;
 
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.base.constant.AppConstant;
 import org.github.bm.base.constant.ServiceEnum;
@@ -17,10 +17,10 @@ import java.net.InetAddress;
  * CreatedBy IntelliJ IDEA By HuangZhongYao
  */
 @Slf4j
+@RequiredArgsConstructor
 @SpringBootApplication(scanBasePackages = {AppConstant.BASE_PACKAGES})
 public class GateWayApplication implements ApplicationRunner {
-    @Resource
-    Environment env;
+    private final Environment env;
     public static void main(String[] args) {
         BMApplication.run(ServiceEnum.APPLICATION_GATEWAY, GateWayApplication.class, args);
     }

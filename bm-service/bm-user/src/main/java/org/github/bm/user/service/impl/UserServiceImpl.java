@@ -8,7 +8,7 @@ import cn.hutool.crypto.digest.DigestUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.exception.UserFriendlyException;
 import org.github.bm.base.util.ModelMapperUtil;
@@ -40,18 +40,14 @@ import java.util.stream.Collectors;
  * @Author HuangZhongYao
  */
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements IUserService {
 
-    @Resource
-    UserRepository userRepository;
-    @Resource
-    IRoleClient roleClient;
-    @Resource
-    IOrganizationClient organizationClient;
-    @Resource
-    IOnlineUserClient onlineUserClient;
-    @Resource
-    private UserConverter userConverter;
+    final UserRepository userRepository;
+    final IRoleClient roleClient;
+    final IOrganizationClient organizationClient;
+    final IOnlineUserClient onlineUserClient;
+    private final UserConverter userConverter;
 
     @Override
     public Page<UserVO> pageQueryList(UserQueryPageInputDTO inputDTO) {

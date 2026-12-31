@@ -1,11 +1,11 @@
 package org.github.bm.core.filter;
 
 import com.alibaba.fastjson2.JSON;
-import jakarta.annotation.Resource;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.base.base.response.ErrorResponse;
 import org.github.bm.base.base.response.ResponseCode;
@@ -17,7 +17,6 @@ import org.springframework.core.Ordered;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
-import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -30,19 +29,10 @@ import java.nio.charset.StandardCharsets;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class RequestFilter extends OncePerRequestFilter implements Ordered {
 
-    @Resource
-    SecurityProperties securityProperties;
-
-
-    /**
-     * 匹配器
-     */
-    private final AntPathMatcher matcher = new AntPathMatcher();
-
-    public RequestFilter() {
-    }
+    private final SecurityProperties securityProperties;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -81,6 +71,7 @@ public class RequestFilter extends OncePerRequestFilter implements Ordered {
             filterChain.doFilter(request, response);
         } catch (Exception e) {
             e.printStackTrace();
+            logger.error("请求过滤器处理失败", e);
         } finally {
             // 清空 SecurityContextHolder
             SecurityContextHolder.remove();

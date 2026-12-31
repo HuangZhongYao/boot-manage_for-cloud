@@ -52,6 +52,14 @@ import java.util.concurrent.TimeUnit;
 	 Object get(String key);
 
 	/**
+	 * 批量获取多个 key 对应的值
+	 *
+	 * @param keys 键集合
+	 * @return 值列表（与 keys 顺序对应，缺失的 key 对应 null）
+	 */
+	 List<Object> multiGet(List<String> keys);
+
+	/**
 	 * 普通缓存放入
 	 *
 	 * @param key   键

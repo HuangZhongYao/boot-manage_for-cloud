@@ -1,7 +1,7 @@
 package org.github.bm.resource.feign;
 
 import io.swagger.v3.oas.annotations.Hidden;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.resource.converter.DataSourceConverter;
 import org.github.bm.resource.entity.DataSourceEntity;
 import org.github.bm.resource.repository.DataSourceRepository;
@@ -14,11 +14,10 @@ import java.util.List;
 
 @Hidden
 @RestController
+@RequiredArgsConstructor
 public class DataSourceClient implements IDataSourceClient {
-    @Resource
-    private DataSourceRepository dataSourceRepository;
-    @Resource
-    private DataSourceConverter dataSourceConverter;
+    private final DataSourceRepository dataSourceRepository;
+    private final DataSourceConverter dataSourceConverter;
 
     @Override
     @GetMapping(GET_DATASOURCE_ALL)

@@ -1,6 +1,6 @@
 package org.github.bm.resource.config;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.resource.rule.OssRule;
 import org.github.bm.resource.service.impl.StorageServiceLocalImpl;
@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Bean;
  * 本地存储配置
  */
 @Slf4j
-@AllArgsConstructor
+@RequiredArgsConstructor
 @AutoConfiguration(after = StorageConfiguration.class)
 @EnableConfigurationProperties(StorageProperties.class)
 @ConditionalOnProperty(value = "storage.name", havingValue = "local")

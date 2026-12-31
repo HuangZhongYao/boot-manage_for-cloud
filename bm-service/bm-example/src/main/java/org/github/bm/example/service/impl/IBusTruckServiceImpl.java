@@ -3,8 +3,7 @@ package org.github.bm.example.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import jakarta.annotation.Resource;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.util.ModelMapperUtil;
 import org.github.bm.example.dto.AddBusTruckInputDTO;
@@ -24,11 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
  * @Author zuuuYao (https://github.com/HuangZhongYao)
  */
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class IBusTruckServiceImpl implements IBusTruckService {
 
-    @Resource
-    BusTruckRepository busTruckRepository;
+    private final BusTruckRepository busTruckRepository;
 
     @Override
     public Page<BusTruckVO> pageQueryList(BusTruckQueryPageInputDTO inputDTO) {

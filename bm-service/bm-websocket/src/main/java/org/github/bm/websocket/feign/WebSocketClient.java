@@ -1,7 +1,7 @@
 package org.github.bm.websocket.feign;
 
 import io.swagger.v3.oas.annotations.Hidden;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.websocket.base.WebSocketMessage;
 import org.github.bm.websocket.dto.NotificationMessagePayloadDTO;
 import org.github.bm.websocket.service.IWebSocketService;
@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Hidden
 @RestController
+@RequiredArgsConstructor
 public class WebSocketClient implements IWebSocketClient{
 
-    @Resource
-    private IWebSocketService webSocketService;
+    private final IWebSocketService webSocketService;
     @Override
     @PostMapping(SEND_NOTIFICATION_MESSAGE)
     public Integer sendNotificationMessage(@RequestBody WebSocketMessage<NotificationMessagePayloadDTO> message) {

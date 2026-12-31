@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseLongIdInputDTO;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.base.dto.input.BaseQueryPageInputDTO;
@@ -27,11 +27,10 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "通知公告接口")
 @RequestMapping("/notifications")
 @RestController
+@RequiredArgsConstructor
 public class NotificationsController extends BaseController {
-    @Resource
-    private INotificationsService notificationsService;
-    @Resource
-    private INotificationsRecordService notificationsRecordService;
+    private final INotificationsService notificationsService;
+    private final INotificationsRecordService notificationsRecordService;
 
     @Operation(summary = "分页查询我的通知记录", description = "分页查询通知公告接口")
     @GetMapping(value = "/queryMyNotificationRecords", produces = MediaType.APPLICATION_JSON_VALUE)

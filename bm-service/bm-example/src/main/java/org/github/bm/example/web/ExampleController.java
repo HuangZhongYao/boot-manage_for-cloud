@@ -2,7 +2,7 @@ package org.github.bm.example.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.response.ApiResponse;
 import org.github.bm.base.base.web.BaseController;
 import org.github.bm.example.dto.ExampleValidateInputDTO;
@@ -19,13 +19,13 @@ import org.springframework.web.bind.annotation.*;
  * @Copyright: ZuuuuYao By Github
  * @Time: 2024-07-13 17:05
  */
-@AllArgsConstructor // @AllArgsConstructor 加了全参构造函数注解可以省掉 @Autowired、@Resource来注入所需要的bean
+@RequiredArgsConstructor
 @Tag(name = "演示使用参数验证", description = "演示使用")
 @RestController
 @RequestMapping("/test")
 public class ExampleController extends BaseController {
 
-    IExampleService exampleService;
+    private final IExampleService exampleService;
 
     @Operation(summary = "演示validate注解", description = "测试validate注解的使用")//接口描述
     @PostMapping(value = "/exampleValidate", produces = MediaType.APPLICATION_JSON_VALUE)

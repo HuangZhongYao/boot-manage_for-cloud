@@ -3,8 +3,7 @@ package org.github.bm.example.web;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.base.response.ApiResponse;
 import org.github.bm.example.dto.AddBusTruckInputDTO;
@@ -26,11 +25,10 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "车辆接口")
 @RestController
 @RequestMapping("/bustruck")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class BusTruckController {
 
-    @Resource
-    IBusTruckService busTruckService;
+    private final IBusTruckService busTruckService;
 
     @Operation(summary = "分页查询", description = "分页查询车辆接口}")
     @GetMapping(value = "/pageQueryList", produces = MediaType.APPLICATION_JSON_VALUE)

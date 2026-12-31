@@ -2,7 +2,7 @@ package org.github.bm.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.enums.ResourcesTypeEnum;
 import org.github.bm.base.exception.UserFriendlyException;
@@ -31,12 +31,12 @@ import java.util.List;
  * @Copyright: ZuuuuYao By Github
  * @Time: 2024-07-14 2:33
  */
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Service
 public class ResourcesServiceImpl implements IResourcesService {
 
-    ResourcesRepository resourcesRepository;
-    RoleResourcesRepository roleResourcesRepository;
+    final ResourcesRepository resourcesRepository;
+    final RoleResourcesRepository roleResourcesRepository;
 
     @Transactional(rollbackFor = Exception.class)
     @Override

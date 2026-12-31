@@ -6,8 +6,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.base.response.ApiResponse;
 import org.github.bm.base.base.web.BaseController;
@@ -29,13 +28,12 @@ import java.util.List;
  * @Time: 2024-07-13 18:41
  */
 @Tag(name = "角色接口")
-@AllArgsConstructor
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/role")
 public class RoleController extends BaseController {
 
-    @Resource
-    IRoleService roleService;
+    final IRoleService roleService;
 
     @Operation(summary = "分页查询", description = "分页查询角色接口")
     @GetMapping(value = "/pageQueryList", produces = MediaType.APPLICATION_JSON_VALUE)

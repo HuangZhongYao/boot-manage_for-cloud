@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.alibaba.fastjson2.JSON;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.response.ApiResponse;
 import org.github.bm.websocket.base.SimpConstant;
 import org.github.bm.websocket.base.WebSocketMessage;
@@ -26,12 +26,11 @@ import java.security.Principal;
 import java.util.List;
 
 @Controller
+@RequiredArgsConstructor
 public class WebSocketController {
 
-    @Resource
-    private SimpMessagingTemplate simpMessagingTemplate;
-    @Resource
-    private WebSocketMessageHandlerStrategyFactory webSocketMessageHandlerStrategyFactory;
+    private final SimpMessagingTemplate simpMessagingTemplate;
+    private final WebSocketMessageHandlerStrategyFactory webSocketMessageHandlerStrategyFactory;
 
     @Operation(summary = "测试发送广播消息")
     @GetMapping("/testSendTopic")

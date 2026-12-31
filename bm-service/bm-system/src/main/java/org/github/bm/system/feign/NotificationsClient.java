@@ -1,7 +1,7 @@
 package org.github.bm.system.feign;
 
 import io.swagger.v3.oas.annotations.Hidden;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.system.entity.NotificationsRecordEntity;
 import org.github.bm.system.service.INotificationsRecordService;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,9 +16,9 @@ import java.util.List;
  */
 @Hidden
 @RestController
+@RequiredArgsConstructor
 public class NotificationsClient implements INotificationsClient {
-    @Resource
-    private INotificationsRecordService notificationsRecordService;
+    private final INotificationsRecordService notificationsRecordService;
 
     @Override
     @PostMapping(ADD_NOTIFICATIONS_RECORD)

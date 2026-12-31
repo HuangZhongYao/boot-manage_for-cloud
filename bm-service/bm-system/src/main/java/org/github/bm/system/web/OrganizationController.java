@@ -4,8 +4,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.base.response.ApiResponse;
 import org.github.bm.base.base.web.BaseController;
@@ -22,10 +22,10 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "组织管理")
 @RestController
 @RequestMapping("/organization")
+@RequiredArgsConstructor
 public class OrganizationController extends BaseController {
 
-    @Resource
-    IOrganizationService organizationService;
+    final IOrganizationService organizationService;
 
     @GetMapping(value = "/organizationTree", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "查询组织树", description = "查询组织树")

@@ -4,7 +4,7 @@ import com.aliyun.oss.ClientConfiguration;
 import com.aliyun.oss.OSSClient;
 import com.aliyun.oss.common.auth.CredentialsProvider;
 import com.aliyun.oss.common.auth.DefaultCredentialProvider;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.github.bm.resource.rule.OssRule;
 import org.github.bm.resource.service.impl.StorageServiceAliOssImpl;
@@ -20,7 +20,7 @@ import org.springframework.context.annotation.Bean;
  * Alioss配置类
  */
 @Slf4j
-@AllArgsConstructor
+@RequiredArgsConstructor
 @AutoConfiguration(after = StorageConfiguration.class)
 @EnableConfigurationProperties(StorageProperties.class)
 @ConditionalOnClass({OSSClient.class})

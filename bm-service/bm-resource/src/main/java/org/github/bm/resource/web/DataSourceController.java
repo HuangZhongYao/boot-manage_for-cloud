@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.github.bm.base.base.dto.input.BaseManyLongIdInputDTO;
 import org.github.bm.base.base.response.ApiResponse;
 import org.github.bm.base.base.web.BaseController;
@@ -20,10 +20,10 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "数据源接口")
 @RestController
 @RequestMapping("/dataSource")
+@RequiredArgsConstructor
 public class DataSourceController extends BaseController {
 
-    @Resource
-    IDataSourceService dataSourceService;
+    private final IDataSourceService dataSourceService;
 
     @Operation(summary = "分页查询", description = "分页查询角色接口")
     @GetMapping(value = "/pageQueryList", produces = MediaType.APPLICATION_JSON_VALUE)

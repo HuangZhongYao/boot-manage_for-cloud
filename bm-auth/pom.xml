@@ -21,6 +21,16 @@
         </dependency>
         <dependency>
             <groupId>org.github.bm</groupId>
+            <artifactId>bm-mybatis</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.github.bm</groupId>
+            <artifactId>bm-cache</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.github.bm</groupId>
             <artifactId>bm-user-api</artifactId>
             <version>${revision}</version>
         </dependency>
