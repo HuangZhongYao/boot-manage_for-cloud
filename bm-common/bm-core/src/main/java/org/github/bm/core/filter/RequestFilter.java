@@ -70,8 +70,12 @@ public class RequestFilter extends OncePerRequestFilter implements Ordered {
             }
             filterChain.doFilter(request, response);
         } catch (Exception e) {
-            e.printStackTrace();
-            logger.error("请求过滤器处理失败", e);
+            log.error("请求过滤器处理失败 path={}", request.getRequestURI(), e);
+            try {
+                this.buildErrorResponse(response, request.getRequestURI(), ResponseCode.FAILED.getMessage());
+            } catch (IOException ioException) {
+                log.error("写入错误响应失败", ioException);
+            }
         } finally {
             // 清空 SecurityContextHolder
             SecurityContextHolder.remove();

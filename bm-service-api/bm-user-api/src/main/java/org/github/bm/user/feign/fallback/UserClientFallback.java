@@ -1,5 +1,6 @@
 package org.github.bm.user.feign.fallback;
 
+import lombok.extern.slf4j.Slf4j;
 import org.github.bm.user.entity.UserEntity;
 import org.github.bm.user.feign.IUserClient;
 import org.springframework.stereotype.Component;
@@ -13,6 +14,7 @@ import java.util.List;
  * Time 2025-09-01 16:56
  * CreatedBy IntelliJ IDEA By HuangZhongYao
  */
+@Slf4j
 @Component
 public class UserClientFallback implements IUserClient {
     /**
@@ -23,6 +25,7 @@ public class UserClientFallback implements IUserClient {
      */
     @Override
     public UserEntity getUserByID(Serializable id) {
+        log.warn("[Feign降级] getUserByID 调用失败, id={}", id);
         return null;
     }
 
@@ -34,6 +37,7 @@ public class UserClientFallback implements IUserClient {
      */
     @Override
     public List<UserEntity> getUserByIDList(List<Long> ids) {
+        log.warn("[Feign降级] getUserByIDList 调用失败, ids={}", ids);
         return List.of();
     }
 
@@ -45,6 +49,7 @@ public class UserClientFallback implements IUserClient {
      */
     @Override
     public UserEntity getUserByAccount(String account) {
+        log.warn("[Feign降级] getUserByAccount 调用失败, account={}", account);
         return null;
     }
 
@@ -55,6 +60,7 @@ public class UserClientFallback implements IUserClient {
      */
     @Override
     public List<Long> getAllUserIdList() {
+        log.warn("[Feign降级] getAllUserIdList 调用失败");
         return List.of();
     }
 
@@ -66,6 +72,7 @@ public class UserClientFallback implements IUserClient {
      */
     @Override
     public List<UserEntity> getOrganizationUserListByOrganizationIdList(List<Long> ids) {
+        log.warn("[Feign降级] getOrganizationUserListByOrganizationIdList 调用失败, ids={}", ids);
         return List.of();
     }
 
@@ -77,11 +84,13 @@ public class UserClientFallback implements IUserClient {
      */
     @Override
     public List<Long> getOrganizationUserIdListByOrganizationIdList(List<Long> ids) {
+        log.warn("[Feign降级] getOrganizationUserIdListByOrganizationIdList 调用失败, ids={}", ids);
         return List.of();
     }
 
     @Override
     public Boolean updateLastLoginTime(List<Long> ids, @RequestParam("time") LocalDateTime time) {
+        log.warn("[Feign降级] updateLastLoginTime 调用失败, ids={}", ids);
         return false;
     }
 }

@@ -100,20 +100,21 @@ public class SqlLogInterceptor implements Interceptor {
 		Object result = invocation.proceed();
 		long timing = SystemClock.now() - start;
 
-		// 打印 SQL 日志
-		Object target = PluginUtils.realTarget(invocation.getTarget());
-		MetaObject metaObject = SystemMetaObject.forObject(target);
-		MappedStatement ms = (MappedStatement) metaObject.getValue("delegate.mappedStatement");
-		System.err.printf(
-				"\n==============  Sql Start  ==============" +
-						"\nExecute ID  ：%s" +
-						"\nExecute SQL ：%s" +
-						"\nExecute Time：%s ms" +
-						"\n==============  Sql  End   ==============\n",
-				ms.getId(), originalSql, timing
-		);
+        // 打印 SQL 日志：走日志框架（debug 级别），可通过日志配置按级别关闭，
+        // 不再使用 System.err 直接输出，避免绕过日志系统、无法按环境控制。
+        Object target = PluginUtils.realTarget(invocation.getTarget());
+        MetaObject metaObject = SystemMetaObject.forObject(target);
+        MappedStatement ms = (MappedStatement) metaObject.getValue("delegate.mappedStatement");
+        if (log.isDebugEnabled()) {
+            log.debug("\n==============  Sql Start  ==============" +
+                            "\nExecute ID  ：{}" +
+                            "\nExecute SQL ：{}" +
+                            "\nExecute Time：{} ms" +
+                            "\n==============  Sql  End   ==============",
+                    ms.getId(), originalSql, timing);
+        }
 
-		return result;
+        return result;
 	}
 
 	/**

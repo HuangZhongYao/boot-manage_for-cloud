@@ -45,9 +45,10 @@ public class AuthFilter implements GlobalFilter, Ordered {
         // 是否是放行路径
         if (SecurityConstants.isSkip(true, path, null, securityProperties)) {
             // 透传原始请求路径给下游服务
-            exchange.getRequest()
-                    .mutate()
-                    .header(SecurityConstants.REQUEST_SOURCE_PATH, path)
+            exchange = exchange.mutate()
+                    .request(exchange.getRequest().mutate()
+                            .header(SecurityConstants.REQUEST_SOURCE_PATH, path)
+                            .build())
                     .build();
             return chain.filter(exchange);
         }
@@ -83,13 +84,14 @@ public class AuthFilter implements GlobalFilter, Ordered {
         }
 
         // 透传请求上下文信息给下游服务
-        exchange.getRequest()
-                .mutate()
-                .header(SecurityConstants.REQUEST_SOURCE_PATH, path)
-                .header(SecurityConstants.GATEWAY_AUTHORIZATION_CONTEXT_HOLDER_KEY, authUser)
-                .header(SecurityConstants.GATEWAY_AUTHORIZATION_CONTEXT_USER_ID_HOLDER_KEY, authUserId.toString())
-                .header(SecurityConstants.REQUEST_SOURCE, ServiceEnum.APPLICATION_GATEWAY.name)
-                .header(SecurityConstants.GATEWAY_AUTHORIZATION_KEY, securityProperties.getInternalValid().getToken())
+        exchange = exchange.mutate()
+                .request(exchange.getRequest().mutate()
+                        .header(SecurityConstants.REQUEST_SOURCE_PATH, path)
+                        .header(SecurityConstants.GATEWAY_AUTHORIZATION_CONTEXT_HOLDER_KEY, authUser)
+                        .header(SecurityConstants.GATEWAY_AUTHORIZATION_CONTEXT_USER_ID_HOLDER_KEY, authUserId.toString())
+                        .header(SecurityConstants.REQUEST_SOURCE, ServiceEnum.APPLICATION_GATEWAY.name)
+                        .header(SecurityConstants.GATEWAY_AUTHORIZATION_KEY, securityProperties.getInternalValid().getToken())
+                        .build())
                 .build();
 
         return chain.filter(exchange);

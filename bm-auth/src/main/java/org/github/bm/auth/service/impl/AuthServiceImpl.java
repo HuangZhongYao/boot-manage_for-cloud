@@ -9,8 +9,10 @@ import cn.hutool.jwt.JWT;
 import cn.hutool.jwt.JWTUtil;
 import com.alibaba.fastjson2.JSON;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.github.bm.auth.converter.IAuthInfoConverter;
 import org.github.bm.auth.dto.LoginDTO;
+import org.github.bm.auth.service.EncryptionSessionService;
 import org.github.bm.auth.service.IAuthService;
 import org.github.bm.auth.vo.AuthenticationUserDetailVO;
 import org.github.bm.base.base.response.ResponseCode;
@@ -43,6 +45,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements IAuthService {
@@ -53,6 +56,7 @@ public class AuthServiceImpl implements IAuthService {
     private final IRoleClient roleClient;
     private final IAuthInfoConverter authInfoConverter;
     private final ResourcesConverter resourcesConverter;
+    private final EncryptionSessionService encryptionSessionService;
 
     /**
      * 用户登录认证
@@ -71,18 +75,25 @@ public class AuthServiceImpl implements IAuthService {
         if (userEntity == null) throw new UserFriendlyException("账号不存在", 430);
         // 校验账户状态
         if (userEntity.getEnable() == Boolean.FALSE) throw new UserFriendlyException("该账户已被禁用", 440);
-        // 获取加密密钥
-        Object privateKey = redisService.get(RedisConstant.Encryption.ENCRYPTION_KEY_PREFIX + loginDTO.getSessionId());
+        // 获取加密密钥（从内存会话服务一次性取出，私钥不落 Redis）
+        String privateKey = encryptionSessionService.consumePrivateKey(loginDTO.getSessionId());
         // 校验密钥
         if (privateKey == null) throw new UserFriendlyException("登录超时请重试", 450);
-        // 构建RSA
-        RSA rsa = new RSA(privateKey.toString(),null);
-        // 解密后密码byte
-        byte[] decrypt = rsa.decrypt(loginDTO.getPassword(), KeyType.PrivateKey);
         // 解密后密码明文
-        String passwordText = new String(decrypt);
+        String passwordText;
+        try {
+            // 构建RSA
+            RSA rsa = new RSA(privateKey, null);
+            // 解密后密码byte
+            byte[] decrypt = rsa.decrypt(loginDTO.getPassword(), KeyType.PrivateKey);
+            passwordText = new String(decrypt);
+        } catch (Exception e) {
+            // 非法密文 / 密钥不匹配等，转为用户友好提示，避免直接抛 500
+            log.error("登录密码 RSA 解密失败, sessionId={}", loginDTO.getSessionId(), e);
+            throw new UserFriendlyException("登录信息已失效,请刷新页面重试", 450);
+        }
         // 校验密码
-        if (!DigestUtil.bcryptCheck(passwordText,userEntity.getPassword())) throw new UserFriendlyException("账号或密码错误", 420);
+        if (!DigestUtil.bcryptCheck(passwordText, userEntity.getPassword())) throw new UserFriendlyException("账号或密码错误", 420);
         // 更新登录时间
         userClient.updateLastLoginTime(List.of(userEntity.getId()), LocalDateTime.now());
         return this.generateJwt(userEntity, clientEnum);
@@ -100,11 +111,16 @@ public class AuthServiceImpl implements IAuthService {
     @Override
     public AuthInfo refreshToken(String refreshToken, String client) {
         ClientEnum clientEnum = this.getClient(client);
+        // 提前判空，避免下方 replace 时 NPE
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new UserFriendlyException(ResponseCode.LOGIN_EXPIRED.message, ResponseCode.LOGIN_EXPIRED.code);
+        }
         Object userID;
         Object redisRefreshToken;
         String removePrefixRefreshToken;
         try {
-            removePrefixRefreshToken = refreshToken.replaceAll(SecurityConstants.AUTH_HEADER_PREFIX, "");
+            // 仅去除 token 开头的前缀，用 replace（字面替换）而非 replaceAll（正则）
+            removePrefixRefreshToken = refreshToken.replace(SecurityConstants.AUTH_HEADER_PREFIX, "");
             // 解析refreshToken
             JWT jwt = JWTUtil.parseToken(removePrefixRefreshToken);
             // 获取用户ID
@@ -115,7 +131,7 @@ public class AuthServiceImpl implements IAuthService {
             throw new UserFriendlyException(ResponseCode.FAILED.message, ResponseCode.FAILED.code);
         }
         // 检查refreshToken是否过期
-        if (refreshToken == null || removePrefixRefreshToken == null || redisRefreshToken == null)
+        if (removePrefixRefreshToken == null || redisRefreshToken == null)
             throw new UserFriendlyException(ResponseCode.LOGIN_EXPIRED.message, ResponseCode.LOGIN_EXPIRED.code);
         // 检查refreshToken与Redis中是否一致
         if (!removePrefixRefreshToken.equals(redisRefreshToken))

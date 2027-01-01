@@ -25,7 +25,8 @@ public final class RequestUtil {
                 .browserVersion(client.getVersion())
                 .os(client.getOs().toString())
                 .osVersion(client.getOsVersion())
-                .device(client.getOsVersion())
+                // 设备类型：区分移动端 / 桌面端（原实现误填为 osVersion）
+                .device(client.isMobile() ? "Mobile" : "Desktop")
                 .platform(client.getPlatform().getName())
                 .build();
     }

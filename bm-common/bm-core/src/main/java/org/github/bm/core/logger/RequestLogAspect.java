@@ -74,9 +74,10 @@ public class RequestLogAspect {
 				paraMap.putAll(BeanUtil.beanToMap(value));
 				continue;
 			}
-			// 处理 List
+			// 处理 List：空列表跳过取首元素，避免 get(0) 越界
 			if (value instanceof List) {
-				value = ((List) value).get(0);
+				List<?> list = (List<?>) value;
+				value = list.isEmpty() ? null : list.get(0);
 			}
 			// 处理 参数
 			if (value instanceof HttpServletRequest) {

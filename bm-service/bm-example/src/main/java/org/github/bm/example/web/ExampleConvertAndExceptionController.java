@@ -93,7 +93,7 @@ public class ExampleConvertAndExceptionController {
      */
     @Operation(summary = "全局异常：业务主动抛异常", description = "抛出 UserFriendlyException，由 GlobalErrorController 统一兜底返回 ErrorResponse")
     @GetMapping(value = "/businessException", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResponse<String> businessException(@RequestParam(defaultValue = "演示业务异常信息") String message) {
+    public ApiResponse<String> businessException(@RequestParam(name = "message",defaultValue = "演示业务异常信息") String message) {
         // 无需 try-catch，直接抛，框架统一处理并返回 ErrorResponse
         throw new UserFriendlyException(message);
     }

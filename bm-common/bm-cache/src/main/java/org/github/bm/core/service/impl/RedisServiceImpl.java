@@ -2,6 +2,7 @@ package org.github.bm.core.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.github.bm.core.service.IRedisService;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
  * <p>
  * 字符串缓存实现，绑定 {@link StringRedisTemplate}，value 语义为 String。
  */
+@Slf4j
 @AllArgsConstructor
 public class RedisServiceImpl implements IRedisService {
 
@@ -54,7 +56,7 @@ public class RedisServiceImpl implements IRedisService {
             }
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis expire 失败, key={}", key, e);
             return false;
         }
     }
@@ -79,7 +81,7 @@ public class RedisServiceImpl implements IRedisService {
         try {
             return stringRedisTemplate.hasKey(key);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis hasKey 失败, key={}", key, e);
             return false;
         }
     }
@@ -128,7 +130,7 @@ public class RedisServiceImpl implements IRedisService {
             stringRedisTemplate.opsForValue().set(key, toStr(value));
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis set 失败, key={}", key, e);
             return false;
         }
 
@@ -151,7 +153,7 @@ public class RedisServiceImpl implements IRedisService {
             }
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis set(带过期时间) 失败, key={}", key, e);
             return false;
         }
     }
@@ -174,7 +176,7 @@ public class RedisServiceImpl implements IRedisService {
             }
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis set(带时间单位) 失败, key={}", key, e);
             return false;
         }
     }
@@ -244,7 +246,7 @@ public class RedisServiceImpl implements IRedisService {
             stringRedisTemplate.opsForHash().putAll(key, strMap);
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis hmset 失败, key={}", key, e);
             return false;
         }
     }
@@ -267,7 +269,7 @@ public class RedisServiceImpl implements IRedisService {
             }
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis hmset(带过期时间) 失败, key={}", key, e);
             return false;
         }
     }
@@ -285,7 +287,7 @@ public class RedisServiceImpl implements IRedisService {
             stringRedisTemplate.opsForHash().put(key, item, toStr(value));
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis hset 失败, key={}, item={}", key, item, e);
             return false;
         }
     }
@@ -307,7 +309,7 @@ public class RedisServiceImpl implements IRedisService {
             }
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis hset(带过期时间) 失败, key={}, item={}", key, item, e);
             return false;
         }
     }
@@ -370,7 +372,7 @@ public class RedisServiceImpl implements IRedisService {
             Set<String> members = stringRedisTemplate.opsForSet().members(key);
             return members == null ? null : new java.util.LinkedHashSet<>(members);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis sGet 失败, key={}", key, e);
             return null;
         }
     }
@@ -386,7 +388,7 @@ public class RedisServiceImpl implements IRedisService {
         try {
             return stringRedisTemplate.opsForSet().isMember(key, toStr(value));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis sHasKey 失败, key={}", key, e);
             return false;
         }
     }
@@ -403,7 +405,7 @@ public class RedisServiceImpl implements IRedisService {
             String[] arr = Arrays.stream(values).map(this::toStr).toArray(String[]::new);
             return stringRedisTemplate.opsForSet().add(key, arr);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis sSet 失败, key={}", key, e);
             return 0;
         }
     }
@@ -425,7 +427,7 @@ public class RedisServiceImpl implements IRedisService {
             }
             return count;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis sSetAndTime 失败, key={}", key, e);
             return 0;
         }
     }
@@ -440,7 +442,7 @@ public class RedisServiceImpl implements IRedisService {
         try {
             return stringRedisTemplate.opsForSet().size(key);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis sGetSetSize 失败, key={}", key, e);
             return 0;
         }
     }
@@ -457,7 +459,7 @@ public class RedisServiceImpl implements IRedisService {
             String[] arr = Arrays.stream(values).map(this::toStr).toArray(String[]::new);
             return stringRedisTemplate.opsForSet().remove(key, arr);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis setRemove 失败, key={}", key, e);
             return 0;
         }
     }
@@ -476,7 +478,7 @@ public class RedisServiceImpl implements IRedisService {
             List<String> list = stringRedisTemplate.opsForList().range(key, start, end);
             return list == null ? null : new java.util.ArrayList<>(list);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis lGet 失败, key={}", key, e);
             return null;
         }
     }
@@ -491,7 +493,7 @@ public class RedisServiceImpl implements IRedisService {
         try {
             return stringRedisTemplate.opsForList().size(key);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis lGetListSize 失败, key={}", key, e);
             return 0;
         }
     }
@@ -507,7 +509,7 @@ public class RedisServiceImpl implements IRedisService {
         try {
             return stringRedisTemplate.opsForList().index(key, index);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis lGetIndex 失败, key={}", key, e);
             return null;
         }
     }
@@ -524,7 +526,7 @@ public class RedisServiceImpl implements IRedisService {
             stringRedisTemplate.opsForList().rightPush(key, toStr(value));
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis lSet 失败, key={}", key, e);
             return false;
         }
     }
@@ -545,7 +547,7 @@ public class RedisServiceImpl implements IRedisService {
             }
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis lSet(带过期时间) 失败, key={}", key, e);
             return false;
         }
     }
@@ -562,7 +564,7 @@ public class RedisServiceImpl implements IRedisService {
             stringRedisTemplate.opsForList().rightPushAll(key, value.stream().map(this::toStr).toList());
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis lSet(List) 失败, key={}", key, e);
             return false;
         }
     }
@@ -583,7 +585,7 @@ public class RedisServiceImpl implements IRedisService {
             }
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis lSet(List, 带过期时间) 失败, key={}", key, e);
             return false;
         }
     }
@@ -601,7 +603,7 @@ public class RedisServiceImpl implements IRedisService {
             stringRedisTemplate.opsForList().set(key, index, toStr(value));
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis lUpdateIndex 失败, key={}", key, e);
             return false;
         }
     }
@@ -618,7 +620,7 @@ public class RedisServiceImpl implements IRedisService {
         try {
             return stringRedisTemplate.opsForList().remove(key, count, toStr(value));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Redis lRemove 失败, key={}", key, e);
             return 0;
         }
     }

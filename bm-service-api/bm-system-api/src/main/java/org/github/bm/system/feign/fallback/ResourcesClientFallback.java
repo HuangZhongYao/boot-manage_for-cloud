@@ -1,5 +1,6 @@
 package org.github.bm.system.feign.fallback;
 
+import lombok.extern.slf4j.Slf4j;
 import org.github.bm.system.entity.ResourcesEntity;
 import org.github.bm.system.feign.IResourcesClient;
 import org.github.bm.system.vo.ResourcesTreeVO;
@@ -12,6 +13,7 @@ import java.util.List;
  * Time 2025-09-01 16:32
  * CreatedBy IntelliJ IDEA By HuangZhongYao
  */
+@Slf4j
 @Component
 public class ResourcesClientFallback implements IResourcesClient {
     /**
@@ -22,6 +24,7 @@ public class ResourcesClientFallback implements IResourcesClient {
      */
     @Override
     public List<ResourcesEntity> queryPermissionsListByUserId(Long userId) {
+        log.warn("[Feign降级] queryPermissionsListByUserId 调用失败, userId={}", userId);
         return List.of();
     }
 
@@ -33,6 +36,7 @@ public class ResourcesClientFallback implements IResourcesClient {
      */
     @Override
     public List<ResourcesVO> queryPermissionsVoListByUserId(Long userId) {
+        log.warn("[Feign降级] queryPermissionsVoListByUserId 调用失败, userId={}", userId);
         return List.of();
     }
 
@@ -44,6 +48,7 @@ public class ResourcesClientFallback implements IResourcesClient {
      */
     @Override
     public List<ResourcesTreeVO> queryPermissionsTreeByUserId(Long userId) {
+        log.warn("[Feign降级] queryPermissionsTreeByUserId 调用失败, userId={}", userId);
         return List.of();
     }
 }

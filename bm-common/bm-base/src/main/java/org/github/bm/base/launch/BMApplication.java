@@ -54,7 +54,6 @@ public class BMApplication {
         setProperty(props, "spring.cloud.nacos.config.group", NacosConstant.NACOS_CONFIG_GROUP);
         setProperty(props, "spring.cloud.nacos.discovery.group", NacosConstant.NACOS_CONFIG_GROUP);
         setProperty(props, "spring.cloud.sentinel.transport.dashboard", LauncherConstant.sentinelAddr(env));
-        setProperty(props, "spring.cloud.alibaba.seata.tx-service-group", serviceEnum.getName().concat(NacosConstant.NACOS_GROUP_SUFFIX));
 
         // 构建Springboot启动器
         SpringApplicationBuilder builder = new SpringApplicationBuilder(primarySource);

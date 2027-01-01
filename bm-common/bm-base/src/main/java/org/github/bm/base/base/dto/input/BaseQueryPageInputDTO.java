@@ -27,6 +27,11 @@ public class BaseQueryPageInputDTO extends BaseDTO {
     private static final long MIN_SIZE = 10L;
 
     /**
+     * 最大查询条数，防止深分页拖垮数据库
+     */
+    private static final long MAX_SIZE = 500L;
+
+    /**
      * 最小查询页数
      */
     private static final long MIN_PAGE_NO = 1L;
@@ -53,14 +58,27 @@ public class BaseQueryPageInputDTO extends BaseDTO {
     }
 
     public BaseQueryPageInputDTO(long current, long pageSize) {
-        if (current > MIN_PAGE_NO) {
+        // 页码：传入值须 >= 1，否则回落到默认 1
+        if (current >= MIN_PAGE_NO) {
             this.pageNo = current;
         }
 
-        if (pageSize > MIN_SIZE) {
-            this.pageSize = pageSize;
+        // 每页条数：合法区间为 [1, MAX_SIZE]，超出上限钳制到 MAX_SIZE，非法值回落到默认
+        if (pageSize >= 1) {
+            this.pageSize = Math.min(pageSize, MAX_SIZE);
         }
+    }
 
+    /**
+     * 校验查询时间区间合法性（beginTime 不得晚于 endTime）
+     *
+     * @return true 表示区间合法
+     */
+    public boolean isTimeRangeValid() {
+        if (beginTime != null && endTime != null) {
+            return !beginTime.isAfter(endTime);
+        }
+        return true;
     }
 
     /**

@@ -8,10 +8,9 @@ import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -51,26 +50,28 @@ public class WebMvcConfiguration implements WebMvcConfigurer {
 
     /**
      * 配置jackson消息转换器。处理LocalDateTime类型序列化和反序列化
+     *
+     * <p>使用 {@link Jackson2ObjectMapperBuilderCustomizer} 定制 Spring Boot 默认的 ObjectMapper，
+     * 而非自定义 {@code MappingJackson2HttpMessageConverter} Bean，避免覆盖默认转换器、
+     * 破坏 Spring Boot 的模块自动发现与其它内置定制。</p>
      */
     @Bean
-    public MappingJackson2HttpMessageConverter configureMessageConverters() {
+    public Jackson2ObjectMapperBuilderCustomizer jacksonCustomizer() {
         log.info("加载 jackson JavaTimeModule 序列化与反序列化.........");
-        // 创建Jackson2ObjectMapperBuilder以自定义ObjectMapper
-        Jackson2ObjectMapperBuilder builder = new Jackson2ObjectMapperBuilder();
-        builder.modules(new JavaTimeModule());
-        builder.timeZone(TimeZone.getTimeZone(timeZone));
-        // 自定义Date序列化、反序列化
-        builder.dateFormat(new SimpleDateFormat(dateFormat));
-        // 自定义LocalDateTime序列化、反序列化
-        builder.serializerByType(LocalDateTime.class, new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(dateFormat)));
-        builder.deserializerByType(LocalDateTime.class, new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(dateFormat)));
-        // 自定义LocalDate序列化、反序列化
-        builder.serializerByType(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern(localDateFormat)));
-        builder.deserializerByType(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern(localDateFormat)));
-        // 因为使用雪花id长度超过JavaScript 数字精度限制,所以将id序列化为string
-        builder.serializerByType(Long.class, ToStringSerializer.instance);
-        builder.deserializerByType(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern(localDateFormat)));
-        return new MappingJackson2HttpMessageConverter(builder.build());
+        return builder -> {
+            builder.modules(new JavaTimeModule());
+            builder.timeZone(TimeZone.getTimeZone(timeZone));
+            // 自定义Date序列化、反序列化
+            builder.dateFormat(new SimpleDateFormat(dateFormat));
+            // 自定义LocalDateTime序列化、反序列化
+            builder.serializerByType(LocalDateTime.class, new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(dateFormat)));
+            builder.deserializerByType(LocalDateTime.class, new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(dateFormat)));
+            // 自定义LocalDate序列化、反序列化
+            builder.serializerByType(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern(localDateFormat)));
+            builder.deserializerByType(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern(localDateFormat)));
+            // 因为使用雪花id长度超过JavaScript 数字精度限制,所以将id序列化为string
+            builder.serializerByType(Long.class, ToStringSerializer.instance);
+        };
     }
 
     /**

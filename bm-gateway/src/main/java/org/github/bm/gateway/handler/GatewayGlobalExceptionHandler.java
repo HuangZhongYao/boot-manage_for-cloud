@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.resource.NoResourceFoundException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -61,6 +62,12 @@ public class GatewayGlobalExceptionHandler implements ErrorWebExceptionHandler {
             errorResponse.setCode(ResponseCode.FAILED.getCode());
             errorResponse.setMessage("服务不可用");
             errorResponse.setSuccess(false);
+        } else if (ex instanceof WebClientRequestException) {
+            // 下游服务不可用：ConnectException 常被 WebClient 包装为 WebClientRequestException
+            log.error("网关下游服务不可用 path={}", path, ex);
+            errorResponse.setCode(ResponseCode.FAILED.getCode());
+            errorResponse.setMessage("服务不可用");
+            errorResponse.setSuccess(false);
         } else if (ex instanceof NoResourceFoundException) {
             // 404
             errorResponse.setCode(ResponseCode.NOT_FOUND.getCode());
@@ -75,7 +82,8 @@ public class GatewayGlobalExceptionHandler implements ErrorWebExceptionHandler {
             errorResponse.setMessage(status.value() == 401 ? "未认证" : ere.getMessage());
             errorResponse.setSuccess(false);
         }else {
-            // 其他异常
+            // 其他异常：打印完整堆栈，便于排查
+            log.error("网关未分类异常 path={}, exType={}", path, ex.getClass().getName(), ex);
             errorResponse.setCode(ResponseCode.FAILED.getCode());
             errorResponse.setMessage(ResponseCode.FAILED.getMessage());
             errorResponse.setSuccess(false);

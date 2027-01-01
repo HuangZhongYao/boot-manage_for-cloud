@@ -27,11 +27,11 @@ public class RouterFunctionConfiguration {
     /**
      * 这里为支持的请求头，根据情况添加
      */
-    private static final String ALLOWED_HEADERS = "X-Requested-With, Tenant-Id, Client-ID, BM-Authorization, BM-Refresh-Authorization, BM-Authorization-User, BM-Authorization-UserId, BM-Client-Type, Request-Source, Content-Type, Authorization, credential, X-XSRF-TOKEN, X-Token, token, username, client, knfie4j-gateway-request, request-origion, upgrade";
+    private static final String ALLOWED_HEADERS = "X-Requested-With, Tenant-Id, Client-ID, BM-Authorization, BM-Refresh-Authorization, BM-Authorization-User, BM-Authorization-UserId, BM-Client-Type, BM-Gateway-Authorization, BM-Gateway-Request-Source, BM-Gateway-Request-Source-Path, Request-Source, Content-Type, Authorization, credential, X-XSRF-TOKEN, X-Token, token, username, client, knfie4j-gateway-request, request-origion, upgrade";
     private static final String ALLOWED_METHODS = "GET,POST,PUT,PATCH,DELETE,OPTIONS,HEAD,TRACE,CONNECT";
     private static final String ALLOWED_ORIGIN = "*";
     private static final String ALLOWED_EXPOSE = "*";
-    private static final String MAX_AGE = "18000L";
+    private static final String MAX_AGE = "18000";
 
     /**
      * 跨域配置
@@ -53,7 +53,9 @@ public class RouterFunctionConfiguration {
                 headers.add("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
                 headers.add("Access-Control-Expose-Headers", ALLOWED_EXPOSE);
                 headers.add("Access-Control-Max-Age", MAX_AGE);
-                headers.add("Access-Control-Allow-Credentials", "true");// 和 Access-Control-Allow-Origin = * 有冲突
+                // 注意：Access-Control-Allow-Origin 为 * 时，不允许携带凭证（Credentials）。
+                // 若业务需要带 Cookie/凭证的跨域，应将 ALLOWED_ORIGIN 改为具体域名并启用 Allow-Credentials。
+                headers.add("Access-Control-Allow-Credentials", "false");
                 if (request.getMethod() == HttpMethod.OPTIONS) {
                     response.setStatusCode(HttpStatus.OK);
                     return Mono.empty();
