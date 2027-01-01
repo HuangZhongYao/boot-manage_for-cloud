@@ -1,8 +1,5 @@
 package org.github.bm.core.web;
 
-//import cn.dev33.satoken.exception.NotLoginException;
-//import cn.dev33.satoken.exception.NotPermissionException;
-
 import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.alibaba.csp.sentinel.slots.block.degrade.DegradeException;
 import com.alibaba.csp.sentinel.slots.block.flow.FlowException;
@@ -24,6 +21,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.Arrays;
 import java.util.List;
@@ -96,62 +95,6 @@ public class GlobalErrorController {
         return errorResponse;
     }
 
-//    /**
-//     * 处理无权限
-//     * @param exception 异常信息
-//     * @param request 请求
-//     * @param response 响应
-//     * @return 接口返回值
-//     */
-//    @ExceptionHandler(value = NotPermissionException.class)
-//    @ResponseBody
-//    @ResponseStatus(HttpStatus.OK)
-//    public ErrorResponse handelNotPermissionException(NotPermissionException exception,
-//                                               HttpServletRequest request,
-//                                               HttpServletResponse response) {
-//
-//        // 构建返回信息
-//        ErrorResponse errorResponse = this.buildErrorResponse(exception, request);
-//        errorResponse.setCode(ResponseCode.NO_PERMISSION.getCode());
-//        errorResponse.setMessage(ResponseCode.NO_PERMISSION.getMessage());
-//
-//        return errorResponse;
-//    }
-//
-//    /**
-//     * 处理未登录异常
-//     *
-//     * @param exception 异常对象
-//     * @param request   请求
-//     * @param response  响应
-//     * @return 响应信息
-//     */
-//    @ExceptionHandler(value = NotLoginException.class)
-//    @ResponseBody
-//    @ResponseStatus(HttpStatus.OK)
-//    public ErrorResponse handelNotLoginException(NotLoginException exception,
-//                                               HttpServletRequest request,
-//                                               HttpServletResponse response) {
-//        // 判断场景值，定制化异常信息 java17语法
-//        String message = "";
-//        message = switch (exception.getType()) {
-//            case NotLoginException.NOT_TOKEN -> "未能读取到有效 token";
-//            case NotLoginException.TOKEN_TIMEOUT, NotLoginException.INVALID_TOKEN -> "登录已过期";
-//            case NotLoginException.BE_REPLACED -> "已被顶下线";
-//            case NotLoginException.KICK_OUT -> "已被踢下线";
-//            case NotLoginException.TOKEN_FREEZE -> "token 已被冻结";
-//            case NotLoginException.NO_PREFIX -> "未按照指定前缀提交 token";
-//            default -> "当前会话未登录";
-//        };
-//
-//        // 构建返回信息
-//        ErrorResponse errorResponse = this.buildErrorResponse(exception, request);
-//        errorResponse.setCode(ResponseCode.NOT_LOGIN.getCode());
-//        errorResponse.setMessage(message);
-//
-//        return errorResponse;
-//    }
-
     /**
      * 全局处理validation验证不通过异常
      *
@@ -212,6 +155,20 @@ public class GlobalErrorController {
     }
 
     /**
+     * 处理 404 接口/资源不存在
+     * @param request   请求对象
+     * @param exception 异常对象
+     */
+    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    @ResponseStatus(HttpStatus.OK)
+    public ErrorResponse handleNotFoundException(Exception exception, HttpServletRequest request) {
+        ErrorResponse errorResponse = this.buildErrorResponse(exception, request);
+        errorResponse.setCode(ResponseCode.NOT_FOUND.getCode());
+        errorResponse.setMessage(ResponseCode.NOT_FOUND.getMessage());
+        return errorResponse;
+    }
+
+    /**
      * http 405 请求方法不支持处理
      *
      * @param request   请求对象
@@ -259,4 +216,3 @@ public class GlobalErrorController {
     }
 
 }
-

@@ -10,6 +10,7 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
@@ -65,7 +66,15 @@ public class GatewayGlobalExceptionHandler implements ErrorWebExceptionHandler {
             errorResponse.setCode(ResponseCode.NOT_FOUND.getCode());
             errorResponse.setMessage(ResponseCode.NOT_FOUND.getMessage());
             errorResponse.setSuccess(false);
-        } else {
+        } else if (ex instanceof org.springframework.web.ErrorResponseException ere) {
+            // Knife4j Basic Auth 401、静态资源 405 等 Spring WebFlux 标准错误
+            HttpStatusCode status = ere.getStatusCode();
+            response.getHeaders().addAll(ere.getHeaders());
+            response.setStatusCode(status);
+            errorResponse.setCode(status.value());
+            errorResponse.setMessage(status.value() == 401 ? "未认证" : ere.getMessage());
+            errorResponse.setSuccess(false);
+        }else {
             // 其他异常
             errorResponse.setCode(ResponseCode.FAILED.getCode());
             errorResponse.setMessage(ResponseCode.FAILED.getMessage());
