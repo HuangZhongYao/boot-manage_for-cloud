@@ -20,7 +20,7 @@
 ## 一、项目介绍
 boot-manage admin 是一款极简风格的微服务架构后台管理模板。    
 后端基于Java17、SpringBoot 3、SpringCloud Alibaba 轻量级实现只需要安装Nacos、Redis、MySQL即可启动。
-内置集成分布式事务、流量控制组件开箱即用  
+内置集成分布式事务（Seata AT / TCC / XA 示例）、流量控制组件开箱即用  
 前端使用 Vite + Vue3 + Naive UI + Pinia + Unocss + 无 Typescript降低门槛。
 
 #### 技术栈
@@ -85,9 +85,10 @@ boot-manage admin 是一款极简风格的微服务架构后台管理模板。
 │   ├─nacos                                                         #Nacos 初始化配置
 │   │─nginx                                                         #Nginx 配置
 │   │─seata                                                         #Seata 配置
-│   │  │─application.yml                                            #Seata 配置文件
+│   │  │─application.yml                                            #Seata 服务端配置文件
 │   │  │─seata-2.0.0.sql                                            #seata 数据库初始化脚本
-│   │  └─undo_log.sql                                               #undo_log表创建脚本
+│   │  │─undo_log.sql                                               #AT 模式 undo_log 表创建脚本
+│   │  └─tcc_fence_log.sql                                          #TCC 模式防悬挂表创建脚本
 │   │─sql                                                           #SQL脚本
 │   │  └─bm-initial-mysql.sql                                       #项目初始化脚本
 └─README.md                                                         #项目自述文件
@@ -102,7 +103,7 @@ boot-manage admin 是一款极简风格的微服务架构后台管理模板。
 | MySQL | 8.x.x  | 是  |  |
 | Redis | 6.x.x  | 是  |  |
 | Nacos | &gt;= 2.3.2 | 是  |  |
-| Seata | &gt;= 2.0.0 | 否  | 建议2.0.0 非必要安装不影响启动 |
+| Seata | &gt;= 2.0.0 | 否  | 建议2.0.0（客户端为2.1.0），默认AT模式，非必要安装不影响启动 |
 | Sentinel | &gt;= 1.8.6 | 否  | 非必要安装不影响启动；限流规则已接入 Nacos 持久化，详见 [doc/sentinel/README.md](doc/sentinel/README.md) |
 
 ### 启动项目
@@ -113,7 +114,8 @@ boot-manage admin 是一款极简风格的微服务架构后台管理模板。
   - 启动Nacos  
     导入nacos配置[doc/nacos/]()目录下的配置
   - 启动Sentinel (可选)
-  - 启动Seata (可选)
+  - 启动Seata (可选)  
+    导入 [doc/seata/seata-2.0.0.sql](doc/seata/seata-2.0.0.sql) 后使用 [doc/seata/application.yml](doc/seata/application.yml) 启动；AT 模式需在业务库创建 [undo_log](doc/seata/undo_log.sql)，TCC 模式需创建 [tcc_fence_log](doc/seata/tcc_fence_log.sql)，详见 [开发文档.md](开发文档.md) 第六节
 #### 修改配置
 - nacos配置  
  修改`bm.yml` 中数据源、Redis 连接信息 
@@ -268,7 +270,19 @@ gateway:
 
 > ⚠️ 注意：当前实现会将响应体整体缓冲到内存再打印，对 JSON/文本接口无影响；若有大文件下载、SSE 等流式响应走网关，建议对非 `application/json`/`text/*` 的响应关闭 body 收集，防止内存占用过高。
 
+### 分布式事务（Seata）
+在 Nacos `bm.yml` 中将 `seata.enabled` 设为 `true` 即可启用，默认 **AT 模式**；模式切换通过 `seata.data-source-proxy-mode`（`AT` / `XA`）全局配置。完整配置、模式对比与注意事项见 [开发文档.md](开发文档.md) 第六节。
 
+演示代码：[ExampleGlobalTransactionsController.java](bm-service/bm-example/src/main/java/org/github/bm/example/web/ExampleGlobalTransactionsController.java)（`bm-example`，端口 `8270`）
+
+| 模式 | 演示接口 | 说明 |
+| --- | --- | --- |
+| AT | `GET /test/transactions/?simulateFailure=true` | `@GlobalTransactional` 跨表事务，`simulateFailure=true` 验证 `undo_log` 回滚 |
+| `@GlobalLock` | `GET /test/transactions/at/global-lock` | 本地事务检查 AT 全局锁，防止脏写 |
+| TCC | `GET /test/transactions/tcc?simulateFailure=true` | Try / Confirm / Cancel 两阶段，配合 `tcc_fence_log` 防悬挂 |
+| XA | `GET /test/transactions/xa?simulateFailure=true` | 需先配置 `seata.data-source-proxy-mode: XA` 并重启 |
+
+> ⚠️ 注意：目前仅 `bm-example` 引入 Seata starter，Feign 下游服务（如 `bm-resource`）需同样引入才能透传 XID 并参与全局回滚；Saga 模式未引入 `seata-saga-engine`，暂未提供示例。
 
 ## 五、参考文档
 #### SpringBoot、SpringCloud Alibaba、SpringCloud及组件[版本选择参考](https://sca.aliyun.com/docs/2023/overview/version-explain/)
